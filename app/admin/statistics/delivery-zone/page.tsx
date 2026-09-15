@@ -8,6 +8,8 @@ import StatsFilterBar from "@/components/StatsFilterBar";
 import ColumnSettingsModal from "@/components/ColumnSettingsModal";
 import StatCard from "@/components/StatCard";
 import { Truck, PieChart, Wallet, Edit2, Settings } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocationName, getTranslatedDeliveryZone } from "@/lib/locationUtils";
 import { exportToCSV } from "@/utils/excelExport";
 
 const ALL_ZONE_DATA = [
@@ -86,6 +88,9 @@ const ALL_ZONE_DATA = [
 ];
 
 export default function DeliveryZonePage() {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activePreset, setActivePreset] = useState("ten miesiąc");
   const [startDate, setStartDate] = useState("09/01/2026");
@@ -107,13 +112,13 @@ export default function DeliveryZonePage() {
   });
 
   const columnLabels: Record<string, string> = {
-    deliveryZone: "Strefa dostawy",
-    local: "Lokal",
-    deliveriesCompleted: "Dostawy zrealizowane",
-    deliveriesCompletedPct: "Dostawy zrealizowane (%)",
-    revenue: "Przychód z dostaw (zł)",
-    revenueSharePct: "Udział w przychodzie (%)",
-    avgOrderValue: "Średnia wartość zamówienia (zł)",
+    deliveryZone: isPl ? "Strefa dostawy" : "Delivery zone",
+    local: isPl ? "Lokal" : "Venue",
+    deliveriesCompleted: isPl ? "Dostawy zrealizowane" : "Completed deliveries",
+    deliveriesCompletedPct: isPl ? "Dostawy zrealizowane (%)" : "Completed deliveries (%)",
+    revenue: isPl ? "Przychód z dostaw (zł)" : "Delivery revenue (PLN)",
+    revenueSharePct: isPl ? "Udział w przychodzie (%)" : "Revenue share (%)",
+    avgOrderValue: isPl ? "Średnia wartość zamówienia (zł)" : "Average order value (PLN)",
   };
 
   const handleToggleColumn = (key: string) => {
@@ -158,8 +163,8 @@ export default function DeliveryZonePage() {
         <main className="p-4 sm:p-6 lg:p-8 space-y-5 flex-1 overflow-y-auto bg-[#0e0e0e] text-neutral-200">
           {/* Header Title & Action */}
           <AdminPageHeader
-            title="Strefy dostaw"
-            actionText="Oceń raport"
+            title={isPl ? "Strefy dostaw" : "Delivery Zones"}
+            actionText={isPl ? "Oceń raport" : "Rate report"}
           />
 
           {/* Reusable Stats Filter Bar */}
@@ -178,28 +183,28 @@ export default function DeliveryZonePage() {
             onVenueChange={setSelectedVenue}
             selectedSalesChannel={selectedSalesChannel}
             onSalesChannelChange={setSelectedSalesChannel}
-            onExportCSV={() => exportToCSV(filteredZoneData, "Podsumowanie_Stref_Dostaw.csv")}
+            onExportCSV={() => exportToCSV(filteredZoneData, isPl ? "Podsumowanie_Stref_Dostaw.csv" : "Delivery_Zones_Summary.csv")}
           />
 
           {/* KPI Summary Stat Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <StatCard
-              title="Dostawy zrealizowane"
+              title={isPl ? "Dostawy zrealizowane" : "Completed deliveries"}
               value={totalDeliveries.toString()}
               changePct="12.50"
               isPositive={true}
               icon={<Truck className="w-4.5 h-4.5" />}
             />
             <StatCard
-              title="Udział zamówień z dostawą"
+              title={isPl ? "Udział zamówień z dostawą" : "Share of delivery orders"}
               value={filteredZoneData.length === 1 ? activeVenueData.deliveriesPct : "36.36%"}
               changePct="38.38"
               isPositive={true}
               icon={<PieChart className="w-4.5 h-4.5" />}
             />
             <StatCard
-              title="Przychód z dostaw (zł)"
-              value={totalRevenueNum.toFixed(2)}
+              title={isPl ? "Przychód z dostaw (zł)" : "Delivery revenue (PLN)"}
+              value={isPl ? `${totalRevenueNum.toFixed(2).replace(".", ",")} zł` : `${totalRevenueNum.toFixed(2)} PLN`}
               changePct="14.20"
               isPositive={true}
               icon={<Wallet className="w-4.5 h-4.5" />}
@@ -210,11 +215,11 @@ export default function DeliveryZonePage() {
           <div className="bg-[#141414] border border-white/10 rounded-2xl overflow-hidden shadow-sm">
             <div className="p-4 border-b border-white/10 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white">
-                Sprzedaż w strefach - {currentActiveVenue || "Wszystkie lokale"}
+                {isPl ? "Sprzedaż w strefach" : "Sales by zone"} - {formatLocationName(currentActiveVenue, isPl) || (isPl ? "Wszystkie lokale" : "All venues")}
               </h2>
               <button className="flex items-center gap-1 px-3 py-1 bg-[#0e0e0e] border border-white/10 rounded-lg text-xs font-medium text-neutral-300 hover:bg-white/5 transition-colors">
                 <Edit2 className="w-3 h-3 text-[#f26522]" />
-                <span>Edytuj</span>
+                <span>{isPl ? "Edytuj" : "Edit"}</span>
               </button>
             </div>
 
@@ -262,10 +267,10 @@ export default function DeliveryZonePage() {
               <div className="absolute left-3 bottom-4 sm:bottom-8 bg-white/95 backdrop-blur-sm border border-neutral-300 rounded-lg p-2.5 sm:p-3 text-[10px] sm:text-[11px] space-y-1.5 shadow-lg z-20 text-neutral-800 max-w-[85%] sm:min-w-[210px]">
                 {filteredZoneData.map((item) => (
                   <div key={item.id}>
-                    <div className="font-bold text-neutral-900 truncate">{item.local}</div>
+                    <div className="font-bold text-neutral-900 truncate">{formatLocationName(item.local, isPl)}</div>
                     <div className="flex items-center gap-1.5 text-neutral-600 mt-0.5">
                       <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: item.color }} />
-                      <span className="truncate">{item.zone} ({item.deliveries} dostaw)</span>
+                      <span className="truncate">{getTranslatedDeliveryZone(item.zone, isPl)} ({item.deliveries} {isPl ? "dostaw" : "deliveries"})</span>
                     </div>
                   </div>
                 ))}
@@ -276,15 +281,15 @@ export default function DeliveryZonePage() {
           {/* Table */}
           <div className="bg-[#141414] border border-white/10 rounded-2xl relative">
             <div className="p-4 border-b border-white/10 flex items-center justify-between">
-              <h3 className="text-xs font-bold text-neutral-300 uppercase tracking-wider">Podsumowanie</h3>
+              <h3 className="text-xs font-bold text-neutral-300 uppercase tracking-wider">{isPl ? "Podsumowanie" : "Summary"}</h3>
               <button
                 type="button"
                 onClick={() => setIsColumnSettingsOpen(true)}
                 className="px-3 py-1.5 rounded-xl bg-[#0e0e0e] border border-white/10 hover:border-[#f26522]/50 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
-                title="Ustawienia kolumn"
+                title={isPl ? "Ustawienia kolumn" : "Column settings"}
               >
                 <Settings className="w-3.5 h-3.5 text-[#f26522]" />
-                <span>Ustawienia kolumn</span>
+                <span>{isPl ? "Ustawienia kolumn" : "Column settings"}</span>
               </button>
             </div>
 
@@ -292,18 +297,18 @@ export default function DeliveryZonePage() {
               <table className="w-full text-left border-collapse text-[11px] sm:text-xs">
                 <thead>
                   <tr className="bg-[#0e0e0e] border-b border-white/10 text-neutral-400 text-[10px] sm:text-[11px]">
-                    {visibleColumns.deliveryZone && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">Strefa dostawy ↕</th>}
-                    {visibleColumns.local && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">Lokal ↕</th>}
-                    {visibleColumns.deliveriesCompleted && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">Dostawy zrealizowane ↕</th>}
-                    {visibleColumns.deliveriesCompletedPct && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">Dostawy zrealizowane (%) ↕</th>}
-                    {visibleColumns.revenue && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">Przychód z dostaw (zł) ↓</th>}
-                    {visibleColumns.revenueSharePct && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">Udział w przychodzie z dostaw (%) ↕</th>}
-                    {visibleColumns.avgOrderValue && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">Średnia wartość zamówienia (zł) ↕</th>}
+                    {visibleColumns.deliveryZone && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">{isPl ? "Strefa dostawy ↕" : "Delivery zone ↕"}</th>}
+                    {visibleColumns.local && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">{isPl ? "Lokal ↕" : "Venue ↕"}</th>}
+                    {visibleColumns.deliveriesCompleted && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">{isPl ? "Dostawy zrealizowane ↕" : "Completed deliveries ↕"}</th>}
+                    {visibleColumns.deliveriesCompletedPct && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">{isPl ? "Dostawy zrealizowane (%) ↕" : "Completed deliveries (%) ↕"}</th>}
+                    {visibleColumns.revenue && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">{isPl ? "Przychód z dostaw (zł) ↓" : "Delivery revenue (PLN) ↓"}</th>}
+                    {visibleColumns.revenueSharePct && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">{isPl ? "Udział w przychodzie z dostaw (%) ↕" : "Delivery revenue share (%) ↕"}</th>}
+                    {visibleColumns.avgOrderValue && <th className="py-2.5 px-2.5 sm:px-4 font-normal whitespace-nowrap">{isPl ? "Średnia wartość zamówienia (zł) ↕" : "Average order value (PLN) ↕"}</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-neutral-300">
                   <tr className="bg-white/5 font-medium">
-                    {visibleColumns.deliveryZone && <td className="py-2 px-2.5 sm:px-4 text-white whitespace-nowrap">Suma (Łącznie)</td>}
+                    {visibleColumns.deliveryZone && <td className="py-2 px-2.5 sm:px-4 text-white whitespace-nowrap">{isPl ? "Suma (Łącznie)" : "Total (Overall)"}</td>}
                     {visibleColumns.local && <td className="py-2 px-2.5 sm:px-4 text-neutral-500 whitespace-nowrap">-</td>}
                     {visibleColumns.deliveriesCompleted && (
                       <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">
@@ -319,23 +324,27 @@ export default function DeliveryZonePage() {
                     )}
                     {visibleColumns.revenue && (
                       <td className="py-2 px-2.5 sm:px-4 font-semibold text-white whitespace-nowrap">
-                        <div>{totalRevenueNum.toFixed(2)}</div>
+                        <div>{isPl ? `${totalRevenueNum.toFixed(2).replace(".", ",")} zł` : `${totalRevenueNum.toFixed(2)} PLN`}</div>
                         <div className="text-[10px] text-neutral-400">100.0%</div>
                       </td>
                     )}
                     {visibleColumns.revenueSharePct && <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">100.0%</td>}
-                    {visibleColumns.avgOrderValue && <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">{(totalRevenueNum / (totalDeliveries || 1)).toFixed(2)}</td>}
+                    {visibleColumns.avgOrderValue && (
+                      <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">
+                        {isPl ? `${(totalRevenueNum / (totalDeliveries || 1)).toFixed(2).replace(".", ",")} zł` : `${(totalRevenueNum / (totalDeliveries || 1)).toFixed(2)} PLN`}
+                      </td>
+                    )}
                   </tr>
 
                   {filteredZoneData.map((item) => (
                     <tr key={item.id}>
-                      {visibleColumns.deliveryZone && <td className="py-2 px-2.5 sm:px-4 text-neutral-200 whitespace-nowrap">{item.zone}</td>}
-                      {visibleColumns.local && <td className="py-2 px-2.5 sm:px-4 text-neutral-400 whitespace-nowrap">{item.local}</td>}
+                      {visibleColumns.deliveryZone && <td className="py-2 px-2.5 sm:px-4 text-neutral-200 whitespace-nowrap">{getTranslatedDeliveryZone(item.zone, isPl)}</td>}
+                      {visibleColumns.local && <td className="py-2 px-2.5 sm:px-4 text-neutral-400 whitespace-nowrap">{formatLocationName(item.local, isPl)}</td>}
                       {visibleColumns.deliveriesCompleted && <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">{item.deliveries}</td>}
                       {visibleColumns.deliveriesCompletedPct && <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">{item.deliveriesPct}</td>}
-                      {visibleColumns.revenue && <td className="py-2 px-2.5 sm:px-4 font-semibold text-neutral-200 whitespace-nowrap">{item.revenue} PLN</td>}
+                      {visibleColumns.revenue && <td className="py-2 px-2.5 sm:px-4 font-semibold text-neutral-200 whitespace-nowrap">{isPl ? `${item.revenue.replace(".", ",")} zł` : `${item.revenue} PLN`}</td>}
                       {visibleColumns.revenueSharePct && <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">{item.revenueSharePct}</td>}
-                      {visibleColumns.avgOrderValue && <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">{item.avgOrder} PLN</td>}
+                      {visibleColumns.avgOrderValue && <td className="py-2 px-2.5 sm:px-4 whitespace-nowrap">{isPl ? `${item.avgOrder.replace(".", ",")} zł` : `${item.avgOrder} PLN`}</td>}
                     </tr>
                   ))}
                 </tbody>

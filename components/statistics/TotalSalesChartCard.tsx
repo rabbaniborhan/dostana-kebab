@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import CustomDropdown from "@/components/CustomDropdown";
+import { useLanguage } from "@/context/LanguageContext";
 
 export interface ComboChartDataItem {
   date: string;
@@ -40,19 +41,30 @@ export default function TotalSalesChartCard({
   comboChartData,
   channelsData,
 }: TotalSalesChartCardProps) {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   const [selectedView, setSelectedView] = useState<"total" | "by_sales_channels">("total");
   const [channelMetric, setChannelMetric] = useState<"income" | "orders">("income");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  const viewOptions = isPl
+    ? ["Łącznie", "wg kanałów sprzedaży"]
+    : ["Total", "By sales channels"];
+
   return (
-    <div className="bg-[#141414] border border-white/10 rounded-2xl p-6 space-y-6 relative shadow-xl">
+    <div className="bg-[#141414] border border-white/10 rounded-2xl p-6 space-y-6 relative shadow-xl font-lato">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-base font-semibold text-white">Sprzedaż</h2>
+          <h2 className="text-base font-semibold text-white">
+            {isPl ? "Sprzedaż" : "Sales"}
+          </h2>
           <CustomDropdown
-            options={["Łącznie", "wg kanałów sprzedaży"]}
-            selectedOption={selectedView === "total" ? "Łącznie" : "wg kanałów sprzedaży"}
-            onSelect={(opt) => setSelectedView(opt === "Łącznie" ? "total" : "by_sales_channels")}
+            options={viewOptions}
+            selectedOption={
+              selectedView === "total" ? viewOptions[0] : viewOptions[1]
+            }
+            onSelect={(opt) => setSelectedView(opt === viewOptions[0] ? "total" : "by_sales_channels")}
             className="w-48"
           />
 
@@ -64,7 +76,7 @@ export default function TotalSalesChartCard({
                   channelMetric === "income" ? "bg-[#f26522] text-white font-bold" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                Przychód
+                {isPl ? "Przychód" : "Revenue"}
               </button>
               <button
                 onClick={() => setChannelMetric("orders")}
@@ -72,7 +84,7 @@ export default function TotalSalesChartCard({
                   channelMetric === "orders" ? "bg-[#f26522] text-white font-bold" : "text-neutral-400 hover:text-white"
                 }`}
               >
-                Zamówienia
+                {isPl ? "Zamówienia" : "Orders"}
               </button>
             </div>
           )}
@@ -87,7 +99,7 @@ export default function TotalSalesChartCard({
             <div className="min-w-[650px]">
               <div className="relative h-64 border-b border-white/10 pt-4 pb-2 px-12 sm:px-20 flex items-end justify-between">
                 <span className="absolute left-0 top-1/2 -translate-y-1/2 -rotate-90 text-[9px] sm:text-[10px] text-neutral-400 font-medium whitespace-nowrap">
-                  Przychód (zł)
+                  {isPl ? "Przychód (zł)" : "Revenue (PLN)"}
                 </span>
 
                 <div className="absolute left-6 sm:left-10 top-2 bottom-6 flex flex-col justify-between text-[9px] sm:text-[10px] text-neutral-400 font-mono text-right w-6">
@@ -99,7 +111,7 @@ export default function TotalSalesChartCard({
                 </div>
 
                 <span className="absolute right-0 top-1/2 -translate-y-1/2 rotate-90 text-[9px] sm:text-[10px] text-neutral-400 font-medium whitespace-nowrap">
-                  Zamówienia
+                  {isPl ? "Zamówienia" : "Orders"}
                 </span>
 
                 <div className="absolute inset-x-12 sm:inset-x-20 top-4 bottom-6 flex flex-col justify-between pointer-events-none">
@@ -143,32 +155,32 @@ export default function TotalSalesChartCard({
                       <div style={{ height: `${d.prevRevPct}%` }} className="w-5 sm:w-10 bg-[#f26522]/30 border border-[#f26522]/40 rounded-t-md transition-all group-hover:bg-[#f26522]/50" />
 
                       {hoveredIndex === idx && (
-                        <div className="absolute bottom-full mb-3 z-30 w-52 bg-[#090909] border border-white/20 p-3 rounded-xl shadow-2xl space-y-1.5 text-xs text-neutral-200 animate-fadeIn pointer-events-none">
+                        <div className="absolute bottom-full mb-3 z-30 w-56 bg-[#090909] border border-white/20 p-3 rounded-xl shadow-2xl space-y-1.5 text-xs text-neutral-200 animate-fadeIn pointer-events-none">
                           <div className="font-bold text-white border-b border-white/10 pb-1 flex justify-between">
-                            <span>Data: {d.date}</span>
+                            <span>{isPl ? "Data" : "Date"}: {d.date}</span>
                           </div>
                           <div className="space-y-1">
                             <div className="flex items-center justify-between text-neutral-300">
                               <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-sm bg-[#f26522]" /> Przychód:
+                                <span className="w-2.5 h-2.5 rounded-sm bg-[#f26522]" /> {isPl ? "Przychód" : "Revenue"}:
                               </span>
                               <span className="font-mono font-bold text-white">{d.revenue}.00 zł</span>
                             </div>
                             <div className="flex items-center justify-between text-neutral-300">
                               <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-sm bg-[#f26522]/40" /> Przychód (popr):
+                                <span className="w-2.5 h-2.5 rounded-sm bg-[#f26522]/40" /> {isPl ? "Przychód (popr)" : "Revenue (prev)"}:
                               </span>
                               <span className="font-mono font-bold text-neutral-300">{d.prevRevenue}.00 zł</span>
                             </div>
                             <div className="flex items-center justify-between text-neutral-300">
                               <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" /> Zamówienia:
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" /> {isPl ? "Zamówienia" : "Orders"}:
                               </span>
                               <span className="font-mono font-bold text-[#38bdf8]">{d.orders.toFixed(1)}</span>
                             </div>
                             <div className="flex items-center justify-between text-neutral-300">
                               <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#fbbf24]" /> Zamówienia (popr):
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#fbbf24]" /> {isPl ? "Zamówienia (popr)" : "Orders (prev)"}:
                               </span>
                               <span className="font-mono font-bold text-[#fbbf24]">
                                 {d.prevOrders !== null ? d.prevOrders.toFixed(1) : "-"}
@@ -192,19 +204,19 @@ export default function TotalSalesChartCard({
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-1 text-xs text-neutral-400">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#38bdf8]" />
-              <span>Line 1: Zamówienia</span>
+              <span>{isPl ? "Linia 1: Zamówienia" : "Line 1: Orders"}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#fbbf24]" />
-              <span>Line 2: Zamówienia (poprzedni okres)</span>
+              <span>{isPl ? "Linia 2: Zamówienia (poprzedni okres)" : "Line 2: Orders (previous period)"}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-[#f26522]" />
-              <span>Bar 1: Przychód</span>
+              <span>{isPl ? "Słupek 1: Przychód" : "Bar 1: Revenue"}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-[#f26522]/30 border border-[#f26522]/40" />
-              <span>Bar 2: Przychód (poprzedni okres)</span>
+              <span>{isPl ? "Słupek 2: Przychód (poprzedni okres)" : "Bar 2: Revenue (previous period)"}</span>
             </div>
           </div>
         </div>
@@ -239,24 +251,26 @@ export default function TotalSalesChartCard({
                         {hoveredIndex === idx && (
                           <div className="absolute bottom-full mb-3 z-30 w-56 bg-[#090909] border border-white/20 p-3 rounded-xl shadow-2xl space-y-1.5 text-xs text-neutral-200 animate-fadeIn pointer-events-none">
                             <div className="font-bold text-white border-b border-white/10 pb-1 flex justify-between">
-                              <span>Data: {d.date}</span>
-                              <span className="uppercase text-[10px] text-[#f26522]">{channelMetric}</span>
+                              <span>{isPl ? "Data" : "Date"}: {d.date}</span>
+                              <span className="uppercase text-[10px] text-[#f26522]">
+                                {channelMetric === "income" ? (isPl ? "Przychód" : "Revenue") : (isPl ? "Zamówienia" : "Orders")}
+                              </span>
                             </div>
                             <div className="space-y-1">
                               <div className="flex items-center justify-between text-neutral-300">
                                 <span className="flex items-center gap-1.5">
-                                  <span className="w-2.5 h-2.5 rounded-sm bg-[#f26522]" /> Strona WWW:
+                                  <span className="w-2.5 h-2.5 rounded-sm bg-[#f26522]" /> {isPl ? "Strona WWW" : "Website"}:
                                 </span>
                                 <span className="font-mono font-bold text-white">
-                                  {channelMetric === "income" ? `${(d.incomeWeb || 0).toFixed(2)} zł` : `${d.ordersWeb || 0} zamówień`}
+                                  {channelMetric === "income" ? `${(d.incomeWeb || 0).toFixed(2)} zł` : `${d.ordersWeb || 0} ${isPl ? "zamówień" : "orders"}`}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between text-neutral-300">
                                 <span className="flex items-center gap-1.5">
-                                  <span className="w-2.5 h-2.5 rounded-sm bg-[#fbbf24]" /> Zamówienie głosowe:
+                                  <span className="w-2.5 h-2.5 rounded-sm bg-[#fbbf24]" /> {isPl ? "Zamówienie głosowe" : "Voice order"}:
                                 </span>
                                 <span className="font-mono font-bold text-[#fbbf24]">
-                                  {channelMetric === "income" ? `${(d.incomeVoice || 0).toFixed(2)} zł` : `${d.ordersVoice || 0} zamówień`}
+                                  {channelMetric === "income" ? `${(d.incomeVoice || 0).toFixed(2)} zł` : `${d.ordersVoice || 0} ${isPl ? "zamówień" : "orders"}`}
                                 </span>
                               </div>
                             </div>
@@ -277,19 +291,19 @@ export default function TotalSalesChartCard({
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-1 text-xs text-neutral-400">
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-[#f26522]" />
-              <span>Strona WWW</span>
+              <span>{isPl ? "Strona WWW" : "Website"}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-[#fbbf24]" />
-              <span>Zamówienie głosowe</span>
+              <span>{isPl ? "Zamówienie głosowe" : "Voice order"}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-[#f26522]/30 border border-[#f26522]/40" />
-              <span>Strona WWW (poprzedni okres)</span>
+              <span>{isPl ? "Strona WWW (poprzedni okres)" : "Website (previous period)"}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-[#fbbf24]/30 border border-[#fbbf24]/40" />
-              <span>Zamówienie głosowe (poprzedni okres)</span>
+              <span>{isPl ? "Zamówienie głosowe (poprzedni okres)" : "Voice order (previous period)"}</span>
             </div>
           </div>
         </div>

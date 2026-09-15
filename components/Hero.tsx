@@ -4,46 +4,26 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ShoppingBag, Flame } from "lucide-react";
 import { Location } from "@/app/data/restaurantData";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface HeroProps {
   currentLocation: Location;
 }
 
-const SLIDES = [
-  {
-    id: 1,
-    supTitle: "Darmowa dostawa",
-    title: "dla zamówień od 150 zł!",
-    description: "Ciesz się świeżym i aromatycznym kebabem z węgla drzewnego dostarczonym prosto do Twoich drzwi w Lublinie!",
-    buttonText: "Zamów online",
-  },
-  {
-    id: 2,
-    supTitle: "Promocja",
-    title: "dla nowych klientów!",
-    description: "Otrzymaj 5% rabatu na pierwsze zamówienie online za minimum 70 zł! Otrzymasz SMS z jednorazowym kodem rabatowym.",
-    buttonText: "Zamów online",
-  },
-  {
-    id: 3,
-    supTitle: "Zbieraj pieczątki",
-    title: "i odbierz darmowy rollo!",
-    description: "Po każdym zamówieniu otrzymujesz pieczątkę. Uzbieraj 5 pieczątek i odbierz DARMOWY mały rollo kebab w 6. zamówieniu!",
-    buttonText: "Zamów online",
-  },
-];
-
 export default function Hero({ currentLocation }: HeroProps) {
+  const { t } = useLanguage();
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = t.hero.slides;
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
-  const slide = SLIDES[currentSlide];
+  const slide = slides[currentSlide] || slides[0];
   const branchSlug = currentLocation?.id || "dostana-kebab-lipowa";
 
   return (
@@ -68,7 +48,7 @@ export default function Hero({ currentLocation }: HeroProps) {
 <p className="font-lato text-base sm:text-xl text-neutral-100 max-w-2xl mx-auto font-normal leading-relaxed drop-shadow">
             {slide.description}
           </p>
-<div className="pt-6">
+          <div className="pt-6">
             <Link
               href={`/menu/restauracja/${branchSlug}`}
               className="flame-btn-gradient text-white font-black text-base sm:text-lg px-9 py-4 rounded-full inline-flex items-center gap-3 shadow-none transform hover:scale-105 active:scale-95 transition-all uppercase tracking-wide"
@@ -78,10 +58,10 @@ export default function Hero({ currentLocation }: HeroProps) {
             </Link>
           </div>
         </div>
-
       </div>
-<div className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 flex flex-col items-center gap-3 z-20">
-        {SLIDES.map((_, index) => (
+
+      <div className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 flex flex-col items-center gap-3 z-20">
+        {slides.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentSlide(index)}

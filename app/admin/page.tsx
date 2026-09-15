@@ -6,6 +6,14 @@ import AdminSidebar from "@/components/AdminSidebar";
 import AdminHeader from "@/components/AdminHeader";
 import StatCard from "@/components/StatCard";
 import { LOCATIONS, MENU_ITEMS, REVIEWS } from "../data/restaurantData";
+import { useLanguage } from "@/context/LanguageContext";
+import { 
+  formatLocationName, 
+  formatShortLocationName, 
+  formatLocationAddress, 
+  getTranslatedReviewComment, 
+  getTranslatedReviewDate 
+} from "@/lib/locationUtils";
 import { 
   TrendingUp, 
   ShoppingBag, 
@@ -282,6 +290,9 @@ const INITIAL_CUSTOMERS = [
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<"overview" | "orders" | "reservations" | "menu" | "locations" | "customers" | "statistics">("overview");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedVenue, setSelectedVenue] = useState("Wszystkie lokale");
+  const { language, t } = useLanguage();
+  const isPl = language === "pl";
   
   // State management for live dashboard
   const [orders, setOrders] = useState(INITIAL_ORDERS);
@@ -362,19 +373,43 @@ export default function AdminDashboardPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Pending":
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1.5"><Clock className="w-3 h-3" /> Oczekuje</span>;
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1.5"><Clock className="w-3 h-3" /> {isPl ? "Oczekuje" : "Pending"}</span>;
       case "Preparing":
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1.5"><UtensilsCrossed className="w-3 h-3" /> Przygotowywane</span>;
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1.5"><UtensilsCrossed className="w-3 h-3" /> {isPl ? "Przygotowywane" : "Preparing"}</span>;
       case "Out for Delivery":
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center gap-1.5"><ShoppingBag className="w-3 h-3" /> W dostawie</span>;
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center gap-1.5"><ShoppingBag className="w-3 h-3" /> {isPl ? "W dostawie" : "Out for Delivery"}</span>;
       case "Delivered":
       case "Confirmed":
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5"><CheckCircle2 className="w-3 h-3" /> Zrealizowane</span>;
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5"><CheckCircle2 className="w-3 h-3" /> {isPl ? "Zrealizowane" : "Delivered"}</span>;
       case "Cancelled":
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-1.5"><XCircle className="w-3 h-3" /> Anulowane</span>;
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-1.5"><XCircle className="w-3 h-3" /> {isPl ? "Anulowane" : "Cancelled"}</span>;
       default:
         return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-neutral-800 text-neutral-300">{status}</span>;
     }
+  };
+
+  // Translation helpers for dynamic data display
+  const getTranslatedPayment = (payment: string) => {
+    if (isPl) return payment;
+    if (payment === "Płatność online") return "Online payment";
+    if (payment === "Karta przy odbiorze") return "Card on delivery";
+    if (payment === "Gotówka w lokalu") return "Cash at venue";
+    if (payment === "Gotówka przy odbiorze") return "Cash on delivery";
+    if (payment === "Karta") return "Card";
+    if (payment === "Przelew") return "Bank transfer";
+    return payment;
+  };
+
+  const getTranslatedType = (type: string) => {
+    if (isPl) return type;
+    if (type === "Dostawa") return "Delivery";
+    if (type === "Odbiór osobisty") return "Takeout / Pickup";
+    if (type === "Na miejscu") return "Dine-in";
+    return type;
+  };
+
+  const getTranslatedReviewLocation = (loc: string) => {
+    return formatLocationName(loc, isPl);
   };
 
   return (
@@ -390,6 +425,8 @@ export default function AdminDashboardPage() {
         <AdminHeader
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
+          selectedVenue={selectedVenue}
+          setSelectedVenue={setSelectedVenue}
           activeTab={activeTab}
           onRefresh={() => {}}
         />
@@ -404,10 +441,12 @@ export default function AdminDashboardPage() {
                   <Sparkles className="w-3.5 h-3.5" /> Dostana Kebab Dashboard Overview
                 </span>
                 <h1 className="font-judson font-bold text-2xl sm:text-3xl text-white mt-1">
-                  Witaj z powrotem, Menedżerze! 👋
+                  {isPl ? "Witaj z powrotem, Menedżerze! 👋" : "Welcome back, Manager! 👋"}
                 </h1>
                 <p className="text-xs text-neutral-400 mt-1 max-w-xl">
-                  Przegląd aktywności 3 lokali w Lublinie. Wszystkie systemy zamówień, dostaw i rezerwacji działają prawidłowo.
+                  {isPl 
+                    ? "Przegląd aktywności 3 lokali w Lublinie. Wszystkie systemy zamówień, dostaw i rezerwacji działają prawidłowo."
+                    : "Activity overview of venues across Lublin. All order processing, delivery, and reservation systems are operating normally."}
                 </p>
               </div>
 
@@ -418,21 +457,21 @@ export default function AdminDashboardPage() {
                   className="px-4 py-2.5 bg-[#f26522] hover:bg-[#d95318] text-white font-bold text-xs rounded-xl transition-all flex items-center gap-2 shadow-lg shadow-[#f26522]/25 active:scale-95"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Zamówienia ({pendingOrdersCount})</span>
+                  <span>{isPl ? `Zamówienia (${pendingOrdersCount})` : `Orders (${pendingOrdersCount})`}</span>
                 </Link>
                 <Link
                   href="/admin/menu"
                   className="px-4 py-2.5 bg-[#0e0e0e] border border-white/10 hover:border-white/20 text-neutral-200 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center gap-2"
                 >
                   <UtensilsCrossed className="w-4 h-4 text-[#f26522]" />
-                  <span>Zarządzaj Menu</span>
+                  <span>{isPl ? "Zarządzaj Menu" : "Manage Menu"}</span>
                 </Link>
                 <Link
                   href="/admin/statistics/total-sales"
                   className="px-4 py-2.5 bg-[#0e0e0e] border border-white/10 hover:border-white/20 text-neutral-200 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center gap-2"
                 >
                   <TrendingUp className="w-4 h-4 text-[#38bdf8]" />
-                  <span>Raporty Sprzedaży</span>
+                  <span>{isPl ? "Raporty Sprzedaży" : "Sales Reports"}</span>
                 </Link>
               </div>
             </div>
@@ -440,31 +479,31 @@ export default function AdminDashboardPage() {
             {/* Stat Cards - 4 Key Performance Indicators */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard
-                title="Dzisiejszy Przychód"
+                title={isPl ? "Dzisiejszy Przychód" : "Today's Revenue"}
                 value="4,820.00 PLN"
-                subValue="od wczoraj"
+                subValue={isPl ? "od wczoraj" : "vs yesterday"}
                 changePct="14.2"
                 isPositive={true}
                 icon={<DollarSign className="w-4 h-4" />}
               />
               <StatCard
-                title="Zamówienia Dzisiaj"
-                value="128 szt."
-                subValue={`W tym oczekujących: ${pendingOrdersCount} Nowe`}
+                title={isPl ? "Zamówienia Dzisiaj" : "Today's Orders"}
+                value="128"
+                subValue={isPl ? `W tym oczekujących: ${pendingOrdersCount} Nowe` : `Pending: ${pendingOrdersCount} New`}
                 icon={<ShoppingBag className="w-4 h-4 text-blue-400" />}
                 accentColor="#38bdf8"
               />
               <StatCard
-                title="Rezerwacje Stolików"
-                value="12 rezerwacji"
-                subValue={`${pendingReservationsCount} wymaga potwierdzenia`}
+                title={isPl ? "Rezerwacje Stolików" : "Table Reservations"}
+                value={isPl ? "12 rezerwacji" : "12 bookings"}
+                subValue={isPl ? `${pendingReservationsCount} wymaga potwierdzenia` : `${pendingReservationsCount} require confirmation`}
                 icon={<CalendarDays className="w-4 h-4 text-amber-400" />}
                 accentColor="#fbbf24"
               />
               <StatCard
-                title="Status Punkty Lublin"
-                value="3 / 3 Otwarte"
-                subValue="Wszystkie lokale obsługują zamówienia"
+                title={isPl ? "Status Punkty Lublin" : "Venues Status"}
+                value={isPl ? "3 / 3 Otwarte" : "3 / 3 Open"}
+                subValue={isPl ? "Wszystkie lokale obsługują zamówienia" : "All branches are processing orders"}
                 icon={<MapPin className="w-4 h-4 text-emerald-400" />}
                 accentColor="#34d399"
               />
@@ -476,13 +515,25 @@ export default function AdminDashboardPage() {
               <div className="lg:col-span-2 bg-[#141414] border border-white/10 rounded-3xl p-6 space-y-6 shadow-xl">
                 <div className="flex items-center justify-between flex-wrap gap-4 border-b border-white/10 pb-4">
                   <div>
-                    <h3 className="font-judson font-bold text-xl text-white">Statystyki Sprzedaży (Godzinowe)</h3>
-                    <p className="text-xs text-neutral-400">Godzinowy rozkład przychodu i natężenia zamówień w dniu dzisiejszym</p>
+                    <h3 className="font-judson font-bold text-xl text-white">
+                      {isPl ? "Statystyki Sprzedaży (Godzinowe)" : "Hourly Sales Analytics"}
+                    </h3>
+                    <p className="text-xs text-neutral-400">
+                      {isPl 
+                        ? "Godzinowy rozkład przychodu i natężenia zamówień w dniu dzisiejszym" 
+                        : "Hourly revenue breakdown and order density for today"}
+                    </p>
                   </div>
                   <div className="flex items-center gap-1.5 bg-[#0e0e0e] border border-white/10 rounded-xl p-1 text-xs">
-                    <button className="px-3 py-1 bg-[#f26522] text-white font-bold rounded-lg shadow-sm">Dzisiaj</button>
-                    <button className="px-3 py-1 text-neutral-400 hover:text-white rounded-lg transition-colors">Tydzień</button>
-                    <button className="px-3 py-1 text-neutral-400 hover:text-white rounded-lg transition-colors">Miesiąc</button>
+                    <button className="px-3 py-1 bg-[#f26522] text-white font-bold rounded-lg shadow-sm">
+                      {isPl ? "Dzisiaj" : "Today"}
+                    </button>
+                    <button className="px-3 py-1 text-neutral-400 hover:text-white rounded-lg transition-colors">
+                      {isPl ? "Tydzień" : "Week"}
+                    </button>
+                    <button className="px-3 py-1 text-neutral-400 hover:text-white rounded-lg transition-colors">
+                      {isPl ? "Miesiąc" : "Month"}
+                    </button>
                   </div>
                 </div>
 
@@ -520,9 +571,9 @@ export default function AdminDashboardPage() {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-neutral-400">
                   <span className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-[#f26522]" />
-                    <span>Szczyt zamówień: <strong className="text-white">18:00 - 19:00</strong></span>
+                    <span>{isPl ? "Szczyt zamówień: " : "Peak order volume: "}<strong className="text-white">18:00 - 19:00</strong></span>
                   </span>
-                  <span>Średnia wartość zamówienia: <strong className="text-white">37.65 PLN</strong></span>
+                  <span>{isPl ? "Średnia wartość zamówienia: " : "Average order value: "}<strong className="text-white">37.65 PLN</strong></span>
                 </div>
               </div>
 
@@ -532,19 +583,19 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <h3 className="font-judson font-bold text-lg text-white flex items-center gap-2">
                       <UtensilsCrossed className="w-4 h-4 text-[#f26522]" />
-                      <span>Najpopularniejsze Dania</span>
+                      <span>{isPl ? "Najpopularniejsze Dania" : "Best Selling Dishes"}</span>
                     </h3>
                     <Link href="/admin/menu" className="text-[11px] text-[#f26522] hover:underline font-bold">
-                      Zobacz menu
+                      {isPl ? "Zobacz menu" : "View menu"}
                     </Link>
                   </div>
 
                   <div className="space-y-3 pt-3">
                     {[
-                      { name: "Kebab Rollo Wołowina (Duży)", orders: "342 zamówień", price: "32.00 PLN", tag: "#1 Bestseller" },
-                      { name: "Dostana Box Specjalny", orders: "289 zamówień", price: "38.00 PLN", tag: "Popularne" },
-                      { name: "Kebab Talerz Kurczak", orders: "215 zamówień", price: "35.00 PLN", tag: "Talerze" },
-                      { name: "Frytki Belgijskie z Sosami", orders: "180 zamówień", price: "14.00 PLN", tag: "Dodatki" },
+                      { name: isPl ? "Kebab Rollo Wołowina (Duży)" : "Rollo Beef Kebab (Large)", orders: isPl ? "342 zamówień" : "342 orders", price: "32.00 PLN", tag: isPl ? "#1 Bestseller" : "#1 Bestseller" },
+                      { name: isPl ? "Dostana Box Specjalny" : "Dostana Special Box", orders: isPl ? "289 zamówień" : "289 orders", price: "38.00 PLN", tag: isPl ? "Popularne" : "Popular" },
+                      { name: isPl ? "Kebab Talerz Kurczak" : "Chicken Plate Kebab", orders: isPl ? "215 zamówień" : "215 orders", price: "35.00 PLN", tag: isPl ? "Talerze" : "Plates" },
+                      { name: isPl ? "Frytki Belgijskie z Sosami" : "Belgian Fries with Sauces", orders: isPl ? "180 zamówień" : "180 orders", price: "14.00 PLN", tag: isPl ? "Dodatki" : "Sides" },
                     ].map((dish, i) => (
                       <div key={i} className="flex items-center justify-between p-2.5 bg-[#0e0e0e] border border-white/5 rounded-xl text-xs hover:border-white/15 transition-colors">
                         <div>
@@ -563,78 +614,94 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="p-3 bg-[#0e0e0e] border border-white/5 rounded-xl text-[11px] text-neutral-400 flex items-center justify-between mt-2">
-                  <span>Wszystkie dania dostępne w lokalu</span>
+                  <span>{isPl ? "Wszystkie dania dostępne w lokalu" : "All menu items available"}</span>
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 </div>
               </div>
             </div>
 
             {/* Quick Venue Status Management & Recent Customer Opinions Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Venue Status Switcher */}
-              <div className="bg-[#141414] border border-white/10 rounded-3xl p-6 space-y-4 shadow-xl">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <h3 className="font-judson font-bold text-lg text-white flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#f26522]" />
-                    <span>Punkty Dostana Kebab</span>
-                  </h3>
-                  <Link href="/admin/locations" className="text-[11px] text-[#f26522] hover:underline font-bold">
-                    Zarządzaj
-                  </Link>
-                </div>
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+              {/* Venue Status Switcher (5 cols on XL) */}
+              <div className="xl:col-span-5 bg-[#141414] border border-white/10 rounded-3xl p-6 space-y-4 shadow-xl flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h3 className="font-judson font-bold text-lg text-white flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-[#f26522]" />
+                      <span>{isPl ? "Punkty Dostana Kebab" : "Dostana Kebab Branches"}</span>
+                    </h3>
+                    <Link href="/admin/locations" className="text-[11px] text-[#f26522] hover:underline font-bold">
+                      {isPl ? "Zarządzaj" : "Manage"}
+                    </Link>
+                  </div>
 
-                <div className="space-y-3">
-                  {locations.map((loc) => (
-                    <div key={loc.id} className="p-3 bg-[#0e0e0e] border border-white/5 rounded-2xl flex items-center justify-between gap-3 text-xs">
-                      <div>
-                        <div className="font-bold text-white">{loc.name}</div>
-                        <div className="text-[10px] text-neutral-400">{loc.street}, Lublin</div>
+                  <div className="space-y-3 pt-3">
+                    {locations.map((loc) => (
+                      <div key={loc.id} className="p-3 bg-[#0e0e0e] border border-white/5 rounded-2xl flex items-center justify-between gap-3 text-xs hover:border-white/15 transition-all">
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-white text-xs leading-snug">
+                            {formatLocationName(loc.id, isPl)}
+                          </div>
+                          <div className="text-[10px] text-neutral-400 mt-0.5">
+                            {formatLocationAddress(loc.id, isPl)}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleToggleLocationStatus(loc.id)}
+                          className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer shadow-sm ${
+                            loc.isOpen
+                              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25"
+                              : "bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25"
+                          }`}
+                        >
+                          {loc.isOpen ? (isPl ? "✓ Otwarty" : "✓ Open") : (isPl ? "✕ Zamknięty" : "✕ Closed")}
+                        </button>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleToggleLocationStatus(loc.id)}
-                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all ${
-                          loc.isOpen
-                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25"
-                            : "bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25"
-                        }`}
-                      >
-                        {loc.isOpen ? "✓ Otwarty" : "✕ Zamknięty"}
-                      </button>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Recent Customer Reviews Preview (Spans 2 cols) */}
-              <div className="lg:col-span-2 bg-[#141414] border border-white/10 rounded-3xl p-6 space-y-4 shadow-xl">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <h3 className="font-judson font-bold text-lg text-white flex items-center gap-2">
-                    <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                    <span>Ostatnie Opinie Klientów</span>
-                  </h3>
-                  <Link href="/admin/customers/opinions" className="text-[11px] text-[#f26522] hover:underline font-bold">
-                    Wszystkie opinie ({REVIEWS.length})
-                  </Link>
-                </div>
+              {/* Recent Customer Reviews Preview (7 cols on XL) */}
+              <div className="xl:col-span-7 bg-[#141414] border border-white/10 rounded-3xl p-6 space-y-4 shadow-xl flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h3 className="font-judson font-bold text-lg text-white flex items-center gap-2">
+                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                      <span>{isPl ? "Ostatnie Opinie Klientów" : "Recent Customer Reviews"}</span>
+                    </h3>
+                    <Link href="/admin/customers/opinions" className="text-[11px] text-[#f26522] hover:underline font-bold">
+                      {isPl ? `Wszystkie opinie (${REVIEWS.length})` : `All reviews (${REVIEWS.length})`}
+                    </Link>
+                  </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {REVIEWS.slice(0, 4).map((rev) => (
-                    <div key={rev.id} className="p-3.5 bg-[#0e0e0e] border border-white/5 rounded-2xl space-y-2 text-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-white">{rev.author}</span>
-                        <div className="flex items-center text-amber-400 text-[10px]">
-                          {"★".repeat(rev.rating)}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                    {REVIEWS.slice(0, 4).map((rev) => (
+                      <div key={rev.id} className="p-3.5 bg-[#0e0e0e] border border-white/5 rounded-2xl space-y-2 text-xs flex flex-col justify-between hover:border-white/10 transition-colors">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-white">{rev.author}</span>
+                            <div className="flex items-center text-amber-400 text-[10px]">
+                              {"★".repeat(rev.rating)}
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-neutral-300 line-clamp-3 italic leading-relaxed">
+                            "{getTranslatedReviewComment(rev.id, rev.comment, isPl)}"
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-neutral-400 pt-2 border-t border-white/5 mt-2">
+                          <span className="font-medium text-neutral-300 truncate max-w-[140px]" title={getTranslatedReviewLocation(rev.location)}>
+                            {getTranslatedReviewLocation(rev.location)}
+                          </span>
+                          <span className="shrink-0 text-neutral-500 font-mono">
+                            {getTranslatedReviewDate(rev.date, isPl)}
+                          </span>
                         </div>
                       </div>
-                      <p className="text-[11px] text-neutral-300 line-clamp-2 italic">"{rev.comment}"</p>
-                      <div className="flex items-center justify-between text-[10px] text-neutral-500 pt-1 border-t border-white/5">
-                        <span>{rev.location}</span>
-                        <span>{rev.date}</span>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -643,14 +710,20 @@ export default function AdminDashboardPage() {
             <div className="bg-[#141414] border border-white/10 rounded-3xl p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div>
-                  <h3 className="font-judson font-bold text-xl text-white">Najnowsze Zamówienia Online</h3>
-                  <p className="text-xs text-neutral-400">Ostatnie spływające zamówienia ze strony i aplikacji</p>
+                  <h3 className="font-judson font-bold text-xl text-white">
+                    {isPl ? "Najnowsze Zamówienia Online" : "Recent Online Orders"}
+                  </h3>
+                  <p className="text-xs text-neutral-400">
+                    {isPl 
+                      ? "Ostatnie spływające zamówienia ze strony i aplikacji" 
+                      : "Latest incoming orders from web storefront & mobile app"}
+                  </p>
                 </div>
                 <Link
                   href="/admin/orders"
                   className="px-4 py-2 bg-[#0e0e0e] border border-white/10 hover:border-white/20 text-[#f26522] hover:underline font-bold text-xs rounded-xl flex items-center gap-1.5 transition-colors"
                 >
-                  <span>Wszystkie zamówienia</span>
+                  <span>{isPl ? "Wszystkie zamówienia" : "All orders"}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -659,19 +732,19 @@ export default function AdminDashboardPage() {
                 <table className="w-full text-left text-xs text-neutral-300 border-collapse">
                   <thead className="bg-[#0e0e0e] text-neutral-400 uppercase tracking-wider text-[10px] border-b border-white/10">
                     <tr>
-                      <th className="p-3.5">ID Zamówienia</th>
-                      <th className="p-3.5">Klient & Telefon</th>
-                      <th className="p-3.5">Lokal</th>
-                      <th className="p-3.5">Płatność & Typ</th>
-                      <th className="p-3.5">Wartość</th>
-                      <th className="p-3.5">Status</th>
-                      <th className="p-3.5 text-right">Akcja</th>
+                      <th className="p-3.5">{isPl ? "ID Zamówienia" : "Order ID"}</th>
+                      <th className="p-3.5">{isPl ? "Klient & Telefon" : "Customer & Phone"}</th>
+                      <th className="p-3.5">{isPl ? "Lokal" : "Venue"}</th>
+                      <th className="p-3.5">{isPl ? "Płatność & Typ" : "Payment & Type"}</th>
+                      <th className="p-3.5">{isPl ? "Wartość" : "Total"}</th>
+                      <th className="p-3.5">{isPl ? "Status" : "Status"}</th>
+                      <th className="p-3.5 text-right">{isPl ? "Akcja" : "Action"}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
                     {orders
                       .filter((o) => {
-                        if (!searchQuery || searchQuery.startsWith("Wszystkie")) return true;
+                        if (!searchQuery || searchQuery.startsWith("Wszystkie") || searchQuery.startsWith("All")) return true;
                         const q = searchQuery.toLowerCase();
                         const loc = o.location.toLowerCase();
                         return loc.includes(q) || q.includes(loc);
@@ -684,10 +757,10 @@ export default function AdminDashboardPage() {
                           <div className="font-bold text-white">{order.customer}</div>
                           <div className="text-[10px] text-neutral-400 font-mono">{order.phone}</div>
                         </td>
-                        <td className="p-3.5 text-neutral-300 font-medium">{order.location}</td>
+                        <td className="p-3.5 text-neutral-300 font-medium">{formatLocationName(order.location, isPl)}</td>
                         <td className="p-3.5">
-                          <span className="font-semibold text-neutral-200">{order.payment}</span>
-                          <span className="block text-[10px] text-neutral-500">{order.type}</span>
+                          <span className="font-semibold text-neutral-200">{getTranslatedPayment(order.payment)}</span>
+                          <span className="block text-[10px] text-neutral-500">{getTranslatedType(order.type)}</span>
                         </td>
                         <td className="p-3.5 font-extrabold text-[#f26522] font-mono">{order.total}.00 PLN</td>
                         <td className="p-3.5">{getStatusBadge(order.status)}</td>
@@ -697,7 +770,7 @@ export default function AdminDashboardPage() {
                             onClick={() => setSelectedOrder(order)}
                             className="px-3 py-1.5 bg-[#0e0e0e] hover:bg-[#f26522] hover:text-white border border-white/10 text-neutral-300 rounded-lg text-xs font-semibold transition-all"
                           >
-                            Szczegóły
+                            {isPl ? "Szczegóły" : "Details"}
                           </button>
                         </td>
                       </tr>
@@ -716,7 +789,9 @@ export default function AdminDashboardPage() {
           <div className="bg-[#151515] border border-white/10 rounded-3xl max-w-lg w-full p-6 space-y-6 shadow-2xl animate-scaleUp">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
-                <h3 className="font-judson font-bold text-2xl text-white">Szczegóły Zamówienia {selectedOrder.id}</h3>
+                <h3 className="font-judson font-bold text-2xl text-white">
+                  {isPl ? `Szczegóły Zamówienia ${selectedOrder.id}` : `Order Details #${selectedOrder.id}`}
+                </h3>
                 <p className="text-xs text-neutral-400">{selectedOrder.startOrder}</p>
               </div>
               <button
@@ -729,14 +804,18 @@ export default function AdminDashboardPage() {
 
             <div className="space-y-4">
               <div className="bg-[#0e0e0e] border border-white/10 rounded-2xl p-4 space-y-1.5 text-xs">
-                <div className="text-neutral-400 font-bold uppercase tracking-wider">Dane Klienta</div>
+                <div className="text-neutral-400 font-bold uppercase tracking-wider">
+                  {isPl ? "Dane Klienta" : "Customer Info"}
+                </div>
                 <div className="font-semibold text-white text-sm">{selectedOrder.customer}</div>
-                <div className="text-neutral-400">Telefon: {selectedOrder.phone}</div>
-                <div className="text-neutral-400">Adres dostawy/lokal: {selectedOrder.location}</div>
+                <div className="text-neutral-400">{isPl ? "Telefon: " : "Phone: "}{selectedOrder.phone}</div>
+                <div className="text-neutral-400">{isPl ? "Adres dostawy/lokal: " : "Delivery Address / Venue: "}{formatLocationName(selectedOrder.location, isPl)}</div>
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs text-neutral-400 font-bold uppercase tracking-wider">Zamówione Pozycje</div>
+                <div className="text-xs text-neutral-400 font-bold uppercase tracking-wider">
+                  {isPl ? "Zamówione Pozycje" : "Ordered Items"}
+                </div>
                 <div className="divide-y divide-white/5 border border-white/10 rounded-2xl p-3 bg-[#0e0e0e] text-xs">
                   {selectedOrder.items.map((item, idx) => (
                     <div key={idx} className="py-2 flex items-center justify-between">
@@ -748,7 +827,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-white/10 text-sm font-bold">
-                <span>Razem do zapłaty ({selectedOrder.payment}):</span>
+                <span>{isPl ? "Razem do zapłaty: " : "Total Amount: "} ({getTranslatedPayment(selectedOrder.payment)}):</span>
                 <span className="text-xl text-[#f26522]">{selectedOrder.total}.00 PLN</span>
               </div>
             </div>
@@ -758,7 +837,7 @@ export default function AdminDashboardPage() {
                 onClick={() => setSelectedOrder(null)}
                 className="w-full flame-btn-gradient text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider"
               >
-                Zamknij Okno
+                {isPl ? "Zamknij Okno" : "Close Window"}
               </button>
             </div>
           </div>

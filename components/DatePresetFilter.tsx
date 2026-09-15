@@ -2,6 +2,7 @@
 
 import React from "react";
 import CustomDatePicker from "./CustomDatePicker";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface DatePresetFilterProps {
   activePreset: string;
@@ -14,7 +15,7 @@ interface DatePresetFilterProps {
   showCustomDates?: boolean;
 }
 
-const DEFAULT_PRESETS = [
+const DEFAULT_PRESETS_PL = [
   "Dzisiaj",
   "Wczoraj",
   "ten tydzień",
@@ -24,6 +25,16 @@ const DEFAULT_PRESETS = [
   "własny przedział",
 ];
 
+const DEFAULT_PRESETS_EN = [
+  "Today",
+  "Yesterday",
+  "This week",
+  "Last week",
+  "This month",
+  "Previous month",
+  "Custom range",
+];
+
 export default function DatePresetFilter({
   activePreset,
   onPresetChange,
@@ -31,9 +42,12 @@ export default function DatePresetFilter({
   onStartDateChange,
   endDate,
   onEndDateChange,
-  presets = DEFAULT_PRESETS,
+  presets,
   showCustomDates = true,
 }: DatePresetFilterProps) {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+  const activePresetsList = presets || (isPl ? DEFAULT_PRESETS_PL : DEFAULT_PRESETS_EN);
   const handlePresetSelect = (preset: string) => {
     onPresetChange(preset);
     const today = new Date();
@@ -84,10 +98,10 @@ export default function DatePresetFilter({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center gap-3 max-w-full">
+    <div className="flex flex-wrap items-center gap-3">
       {/* Preset Pill Buttons Row */}
       <div className="flex items-center bg-[#0e0e0e] p-1 rounded-xl border border-white/10 gap-1 overflow-x-auto no-scrollbar max-w-full">
-        {presets.map((preset) => (
+        {activePresetsList.map((preset) => (
           <button
             key={preset}
             type="button"
@@ -109,7 +123,7 @@ export default function DatePresetFilter({
           <CustomDatePicker
             value={startDate}
             onChange={onStartDateChange}
-            prefixText="Od:"
+            prefixText={isPl ? "Od:" : "From:"}
           />
           <div className="flex items-center justify-center text-neutral-500 font-bold text-xs px-0.5">
             ➔
@@ -117,7 +131,7 @@ export default function DatePresetFilter({
           <CustomDatePicker
             value={endDate}
             onChange={onEndDateChange}
-            prefixText="Do:"
+            prefixText={isPl ? "Do:" : "To:"}
           />
         </div>
       )}

@@ -4,6 +4,8 @@ import React, { useState, useRef } from "react";
 import AdminSidebar from "@/components/AdminSidebar";
 import AdminHeader from "@/components/AdminHeader";
 import { MENU_ITEMS } from "../../data/restaurantData";
+import { useLanguage } from "@/context/LanguageContext";
+import { getTranslatedCategory, getTranslatedItemName } from "@/lib/locationUtils";
 import { 
   Plus, 
   Search, 
@@ -36,6 +38,9 @@ const DEFAULT_CATEGORY_SECTIONS = [
 ];
 
 export default function AdminMenuPage() {
+  const { language, setLanguage } = useLanguage();
+  const isPl = language === "pl";
+
   const [searchQuery, setSearchQuery] = useState("");
   const [menuItems, setMenuItems] = useState(MENU_ITEMS);
   const [categoriesList, setCategoriesList] = useState(DEFAULT_CATEGORY_SECTIONS);
@@ -131,7 +136,7 @@ export default function AdminMenuPage() {
       name: "",
       price: 25.00,
       image: "https://restaumatic-production.imgix.net/uploads/accounts/308281/media_library/b75529f5-94e3-4439-b736-d6a4e724895c.jpg?auto=compress%2Cformat&blur=0&crop=focalpoint&fit=crop&h=600&w=800",
-      description: "Świeży kebab z autorskim sosem"
+      description: isPl ? "Świeży kebab z autorskim sosem" : "Fresh kebab with signature house sauce"
     });
     setNewItemError("");
   };
@@ -140,7 +145,7 @@ export default function AdminMenuPage() {
   const handleSaveNewItem = (e: React.FormEvent, catId: string) => {
     e.preventDefault();
     if (!newItemData.name.trim()) {
-      setNewItemError("Wartość wymagana");
+      setNewItemError(isPl ? "Wartość wymagana" : "Value required");
       return;
     }
 
@@ -156,7 +161,7 @@ export default function AdminMenuPage() {
 
     setMenuItems((prev) => [createdItem, ...prev]);
     setAddingToCategoryId(null);
-    setNewItemData({ name: "", price: 25.00, image: "", description: "Świeży kebab z autorskim sosem" });
+    setNewItemData({ name: "", price: 25.00, image: "", description: isPl ? "Świeży kebab z autorskim sosem" : "Fresh kebab with signature house sauce" });
     setNewItemError("");
   };
 
@@ -208,17 +213,20 @@ export default function AdminMenuPage() {
     const newItem = {
       ...itemToCopy,
       id: `copy-${Date.now()}`,
-      name: `${itemToCopy.name} (Kopia)`,
+      name: `${itemToCopy.name} (${isPl ? "Kopia" : "Copy"})`,
     };
     setMenuItems((prev) => [newItem, ...prev]);
     setActiveMenuId(null);
   };
 
   // Filter items by search query
-  const filteredItems = menuItems.filter((item) =>
-    item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (item.category && item.category.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const filteredItems = menuItems.filter((item) => {
+    const itemName = getTranslatedItemName(item.name, isPl).toLowerCase();
+    const origName = item.name.toLowerCase();
+    const q = searchQuery.toLowerCase();
+    const cat = item.category ? item.category.toLowerCase() : "";
+    return itemName.includes(q) || origName.includes(q) || cat.includes(q);
+  });
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-white flex font-lato">
@@ -237,12 +245,14 @@ export default function AdminMenuPage() {
             {/* Header Toolbar */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <h2 className="font-judson font-bold text-3xl text-white">Offer</h2>
+                <h2 className="font-judson font-bold text-3xl text-white">
+                  {isPl ? "Oferta" : "Offer"}
+                </h2>
                 <button
                   onClick={() => setIsAddingNewCategory(true)}
                   className="px-3.5 py-1.5 flame-btn-gradient text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-lg shadow-[#f26522]/20 hover:scale-[1.02] active:scale-95 transition-all"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Dodaj Kategorię
+                  <Plus className="w-3.5 h-3.5" /> {isPl ? "Dodaj Kategorię" : "Add Category"}
                 </button>
                 <button
                   onClick={() => {
@@ -262,8 +272,8 @@ export default function AdminMenuPage() {
                   className="flex items-center gap-1 text-neutral-400 hover:text-white transition-colors cursor-pointer ml-2 p-1.5 rounded-xl hover:bg-white/5"
                   title={
                     categoriesList.every((c) => openCategoryIds[c.id])
-                      ? "Zwiń wszystkie kategorie"
-                      : "Rozwiń wszystkie kategorie"
+                      ? (isPl ? "Zwiń wszystkie kategorie" : "Collapse all categories")
+                      : (isPl ? "Rozwiń wszystkie kategorie" : "Expand all categories")
                   }
                 >
                   {categoriesList.every((c) => openCategoryIds[c.id]) ? (
@@ -275,8 +285,14 @@ export default function AdminMenuPage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-xs text-neutral-400 font-medium">Language versions:</span>
-                <select className="bg-[#151515] border border-white/10 text-xs text-white rounded-xl px-3 py-1.5 font-bold focus:outline-none focus:border-[#f26522]">
+                <span className="text-xs text-neutral-400 font-medium">
+                  {isPl ? "Wersje językowe:" : "Language versions:"}
+                </span>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as "pl" | "en")}
+                  className="bg-[#151515] border border-white/10 text-xs text-white rounded-xl px-3 py-1.5 font-bold focus:outline-none focus:border-[#f26522]"
+                >
                   <option value="pl" className="bg-[#141414] text-white">PL (Polski)</option>
                   <option value="en" className="bg-[#141414] text-white">EN (English)</option>
                 </select>
@@ -290,14 +306,14 @@ export default function AdminMenuPage() {
                 className="bg-[#151515] border border-[#f26522]/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-3 shadow-xl animate-fadeIn"
               >
                 <div className="flex items-center gap-2 text-[#f26522] shrink-0 font-bold text-xs">
-                  <FolderPlus className="w-4 h-4" /> Nowa Kategoria:
+                  <FolderPlus className="w-4 h-4" /> {isPl ? "Nowa Kategoria:" : "New Category:"}
                 </div>
                 <input
                   type="text"
                   autoFocus
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  placeholder="np. Napoje, Desery, Kebab w bułce..."
+                  placeholder={isPl ? "np. Napoje, Desery, Kebab w bułce..." : "e.g. Drinks, Desserts, Kebab in Bun..."}
                   className="flex-1 bg-[#0e0e0e] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#f26522]"
                 />
                 <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -305,7 +321,7 @@ export default function AdminMenuPage() {
                     type="submit"
                     className="px-4 py-2 flame-btn-gradient text-white text-xs font-bold rounded-xl shadow-md transition-transform active:scale-95"
                   >
-                    Dodaj Kategorię
+                    {isPl ? "Dodaj Kategorię" : "Add Category"}
                   </button>
                   <button
                     type="button"
@@ -326,12 +342,12 @@ export default function AdminMenuPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search products, options, tags..."
+                  placeholder={isPl ? "Szukaj produktów, opcji, tagów..." : "Search products, options, tags..."}
                   className="w-full bg-[#151515] border border-white/10 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#f26522]"
                 />
               </div>
               <button className="px-4 py-2.5 bg-[#151515] hover:bg-white/10 border border-white/10 rounded-2xl text-xs font-bold text-neutral-300 flex items-center gap-2 transition-colors">
-                <Filter className="w-4 h-4 text-[#f26522]" /> Filters
+                <Filter className="w-4 h-4 text-[#f26522]" /> {isPl ? "Filtry" : "Filters"}
               </button>
             </div>
 
@@ -354,14 +370,14 @@ export default function AdminMenuPage() {
                         <button
                           onClick={() => toggleCategoryOpen(cat.id)}
                           className="p-1 text-neutral-400 hover:text-white transition-transform rounded-lg hover:bg-white/5"
-                          title={isOpen ? "Zwiń kategorię" : "Rozwiń kategorię"}
+                          title={isOpen ? (isPl ? "Zwiń kategorię" : "Collapse category") : (isPl ? "Rozwiń kategorię" : "Expand category")}
                         >
                           <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "" : "-rotate-90"}`} />
                         </button>
                         <button
                           onClick={() => handleStartAddItem(cat.id)}
                           className="w-7 h-7 rounded-lg bg-[#f26522]/10 border border-[#f26522]/30 flex items-center justify-center text-[#f26522] hover:bg-[#f26522] hover:text-white transition-colors"
-                          title="Dodaj nową pozycję menu w tej kategorii"
+                          title={isPl ? "Dodaj nową pozycję menu w tej kategorii" : "Add new menu item in this category"}
                         >
                           <Plus className="w-4 h-4" />
                         </button>
@@ -376,14 +392,16 @@ export default function AdminMenuPage() {
                               className="bg-transparent text-sm font-bold text-white focus:outline-none w-full"
                             />
                           ) : (
-                            <span className="text-sm font-bold text-white truncate">{cat.name}</span>
+                            <span className="text-sm font-bold text-white truncate">
+                              {getTranslatedCategory(cat.name, isPl)}
+                            </span>
                           )}
                         </div>
                       </div>
 
                       <div className="flex items-center gap-3">
                         <span className="text-xs text-neutral-400 font-semibold px-2 py-1 bg-white/5 border border-white/10 rounded-lg">
-                          {categoryItems.length} pozycji
+                          {categoryItems.length} {isPl ? "pozycji" : "items"}
                         </span>
                         <label className="relative inline-flex items-center cursor-pointer">
                           <input type="checkbox" defaultChecked className="sr-only peer" />
@@ -395,7 +413,7 @@ export default function AdminMenuPage() {
                           <button
                             onClick={() => handleSaveEditCategory(cat.id)}
                             className="p-1 text-emerald-400 hover:text-emerald-300 transition-colors"
-                            title="Zapisz nazwę kategorii"
+                            title={isPl ? "Zapisz nazwę kategorii" : "Save category name"}
                           >
                             <Save className="w-4 h-4" />
                           </button>
@@ -403,7 +421,7 @@ export default function AdminMenuPage() {
                           <button
                             onClick={() => handleStartEditCategory(cat)}
                             className="p-1 text-neutral-400 hover:text-[#f26522] transition-colors"
-                            title="Edytuj kategorię"
+                            title={isPl ? "Edytuj kategorię" : "Edit category"}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
@@ -424,15 +442,14 @@ export default function AdminMenuPage() {
                                 onClick={() => {
                                   const copiedCat = {
                                     id: `cat-copy-${Date.now()}`,
-                                    name: `${cat.name} (Kopia)`,
-                                    label: `📁 ${cat.name} (Kopia)`
+                                    name: `${cat.name} (${isPl ? "Kopia" : "Copy"})`,
+                                    label: `📁 ${cat.name} (${isPl ? "Kopia" : "Copy"})`
                                   };
-                                  setCategoriesList((prev) => [...prev, copiedCat]);
                                   setActiveMenuId(null);
                                 }}
                                 className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                               >
-                                <Copy className="w-3.5 h-3.5 text-neutral-400" /> Copy
+                                <Copy className="w-3.5 h-3.5 text-neutral-400" /> {isPl ? "Kopia" : "Copy"}
                               </button>
                               <button
                                 onClick={() => {
@@ -441,7 +458,7 @@ export default function AdminMenuPage() {
                                 }}
                                 className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                               >
-                                <Trash2 className="w-3.5 h-3.5 text-red-400" /> Delete
+                                <Trash2 className="w-3.5 h-3.5 text-red-400" /> {isPl ? "Usuń" : "Delete"}
                               </button>
                             </div>
                           )}
@@ -486,7 +503,7 @@ export default function AdminMenuPage() {
                                     setNewItemData({ ...newItemData, name: e.target.value });
                                     if (newItemError) setNewItemError("");
                                   }}
-                                  placeholder="Wpisz nazwę pozycji dania..."
+                                  placeholder={isPl ? "Wpisz nazwę pozycji dania..." : "Enter dish item name..."}
                                   className="bg-transparent text-xs font-semibold text-white placeholder-neutral-500 focus:outline-none w-full"
                                 />
                               </div>
@@ -495,7 +512,7 @@ export default function AdminMenuPage() {
                               <div className="flex items-center gap-2">
                                 <label className="cursor-pointer px-3 py-1.5 bg-[#0e0e0e] hover:bg-white/5 border border-white/15 rounded-xl text-xs text-neutral-300 flex items-center gap-2 transition-colors">
                                   <Upload className="w-3.5 h-3.5 text-[#f26522]" />
-                                  <span>Wybierz zdjęcie z komputera...</span>
+                                  <span>{isPl ? "Wybierz zdjęcie z komputera..." : "Choose image from computer..."}</span>
                                   <input
                                     type="file"
                                     accept="image/*"
@@ -505,7 +522,7 @@ export default function AdminMenuPage() {
                                 </label>
                                 {newItemData.image && (
                                   <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                                    <Check className="w-3 h-3" /> Zdjęcie załadowane
+                                    <Check className="w-3 h-3" /> {isPl ? "Zdjęcie załadowane" : "Image loaded"}
                                   </span>
                                 )}
                               </div>
@@ -535,14 +552,14 @@ export default function AdminMenuPage() {
                               type="submit"
                               className="px-4 py-2 flame-btn-gradient text-white text-xs font-bold rounded-xl shadow-md transition-transform active:scale-95"
                             >
-                              Zapisz
+                              {isPl ? "Zapisz" : "Save"}
                             </button>
                             <button
                               type="button"
                               onClick={() => setAddingToCategoryId(null)}
                               className="px-3 py-2 bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white text-xs font-bold rounded-xl border border-white/10"
                             >
-                              Anuluj
+                              {isPl ? "Anuluj" : "Cancel"}
                             </button>
                           </div>
                         </div>
@@ -558,7 +575,9 @@ export default function AdminMenuPage() {
                       <div className="min-h-0 space-y-2 pl-2 sm:pl-4">
                         {categoryItems.length === 0 ? (
                           <div className="p-4 bg-[#151515]/60 border border-white/5 rounded-2xl text-center text-xs text-neutral-500 italic">
-                            Brak pozycji w tej kategorii. Kliknij + na nagłówku, aby dodać danie.
+                            {isPl 
+                              ? "Brak pozycji w tej kategorii. Kliknij + na nagłówku, aby dodać danie." 
+                              : "No items in this category. Click + on the header to add a dish."}
                           </div>
                         ) : (
                           categoryItems.map((item) => {
@@ -611,7 +630,9 @@ export default function AdminMenuPage() {
                                           className="bg-transparent text-xs font-semibold text-white focus:outline-none w-full"
                                         />
                                       ) : (
-                                        <span className="text-xs font-semibold text-white truncate">{item.name}</span>
+                                        <span className="text-xs font-semibold text-white truncate">
+                                          {getTranslatedItemName(item.name, isPl)}
+                                        </span>
                                       )}
                                     </div>
 
@@ -620,7 +641,7 @@ export default function AdminMenuPage() {
                                       <div className="flex items-center gap-2 pt-1">
                                         <label className="cursor-pointer px-3 py-1 bg-[#0e0e0e] hover:bg-white/5 border border-white/15 rounded-xl text-xs text-neutral-300 flex items-center gap-1.5 transition-colors">
                                           <Upload className="w-3.5 h-3.5 text-[#f26522]" />
-                                          <span>Zmień zdjęcie z komputera...</span>
+                                          <span>{isPl ? "Zmień zdjęcie z komputera..." : "Change image from computer..."}</span>
                                           <input
                                             type="file"
                                             accept="image/*"
@@ -630,7 +651,7 @@ export default function AdminMenuPage() {
                                         </label>
                                         {editingItemData.image && (
                                           <span className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                                            <Check className="w-3 h-3" /> Zmieniono
+                                            <Check className="w-3 h-3" /> {isPl ? "Zmieniono" : "Changed"}
                                           </span>
                                         )}
                                       </div>
@@ -638,13 +659,13 @@ export default function AdminMenuPage() {
 
                                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                                       <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#f26522]/10 border border-[#f26522]/20 text-[#f26522] font-semibold">
-                                        {cat.name}
+                                        {getTranslatedCategory(cat.name, isPl)}
                                       </span>
                                       <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-neutral-400 flex items-center gap-1">
-                                        <Tag className="w-3 h-3 text-neutral-500" /> Wybór mięsa
+                                        <Tag className="w-3 h-3 text-neutral-500" /> {isPl ? "Wybór mięsa" : "Choice of meat"}
                                       </span>
                                       <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-neutral-400 flex items-center gap-1">
-                                        <Tag className="w-3 h-3 text-neutral-500" /> Sos do wyboru
+                                        <Tag className="w-3 h-3 text-neutral-500" /> {isPl ? "Sos do wyboru" : "Choice of sauce"}
                                       </span>
                                     </div>
                                   </div>
@@ -680,7 +701,7 @@ export default function AdminMenuPage() {
                                         ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
                                         : "bg-neutral-800 text-neutral-500 border border-white/10"
                                     }`}
-                                    title={isAvailable ? "Włączony" : "Wyłączony"}
+                                    title={isAvailable ? (isPl ? "Włączony" : "Enabled") : (isPl ? "Wyłączony" : "Disabled")}
                                   >
                                     <Check className="w-3.5 h-3.5" />
                                   </button>
@@ -690,7 +711,7 @@ export default function AdminMenuPage() {
                                     <button
                                       onClick={() => handleSaveEditItem(item.id)}
                                       className="p-1.5 text-emerald-400 hover:text-emerald-300 transition-colors"
-                                      title="Zapisz zmiany"
+                                      title={isPl ? "Zapisz zmiany" : "Save changes"}
                                     >
                                       <Save className="w-4 h-4" />
                                     </button>
@@ -698,7 +719,7 @@ export default function AdminMenuPage() {
                                     <button
                                       onClick={() => handleStartEditItem(item)}
                                       className="p-1.5 text-neutral-400 hover:text-[#f26522] transition-colors"
-                                      title="Edytuj pozycję"
+                                      title={isPl ? "Edytuj pozycję" : "Edit item"}
                                     >
                                       <Edit2 className="w-4 h-4" />
                                     </button>
@@ -719,13 +740,13 @@ export default function AdminMenuPage() {
                                           onClick={() => handleDuplicateItem(item)}
                                           className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                                         >
-                                          <Copy className="w-3.5 h-3.5 text-neutral-400" /> Kopia
+                                          <Copy className="w-3.5 h-3.5 text-neutral-400" /> {isPl ? "Kopia" : "Copy"}
                                         </button>
                                         <button
                                           onClick={() => handleDeleteItem(item.id)}
                                           className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                                         >
-                                          <Trash2 className="w-3.5 h-3.5 text-red-400" /> Usuń
+                                          <Trash2 className="w-3.5 h-3.5 text-red-400" /> {isPl ? "Usuń" : "Delete"}
                                         </button>
                                       </div>
                                     )}

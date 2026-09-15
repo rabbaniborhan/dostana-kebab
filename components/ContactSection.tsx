@@ -3,8 +3,10 @@
 import React, { useState } from "react";
 import { Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare, ExternalLink, Compass } from "lucide-react";
 import { LOCATIONS, Location } from "@/app/data/restaurantData";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ContactSection() {
+  const { t } = useLanguage();
   const [selectedVenue, setSelectedVenue] = useState<Location>(LOCATIONS[0]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [name, setName] = useState("");
@@ -29,13 +31,13 @@ export default function ContactSection() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-2">
           <div className="inline-flex items-center gap-2 text-[#f26522] text-xs font-bold uppercase tracking-wider bg-[#d9531e]/20 border border-[#d9531e]/40 px-3.5 py-1 rounded-full">
-            <MessageSquare className="w-4 h-4 text-[#f26522]" /> Napisz do nas
+            <MessageSquare className="w-4 h-4 text-[#f26522]" /> {t.contact.badge}
           </div>
           <h2 className="font-judson font-bold text-3xl sm:text-5xl text-white tracking-tight">
-            KONTAKT <span className="text-[#f26522]">DOSTANA KEBAB</span>
+            {t.contact.titlePrefix}<span className="text-[#f26522]">{t.contact.titleHighlight}</span>
           </h2>
           <p className="text-neutral-300 text-sm sm:text-base">
-            Wybierz preferowany lokal w Lublinie, aby zobaczyć wskazówki na mapie lub wyślij do nas wiadomość!
+            {t.contact.subtitle}
           </p>
         </div>
         <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 space-y-6">
@@ -43,10 +45,10 @@ export default function ContactSection() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
             <div className="space-y-1">
               <label className="text-xs font-bold text-[#f26522] uppercase tracking-wider flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-[#f26522]" /> Kliknij, aby wybrać lokal:
+                <Compass className="w-4 h-4 text-[#f26522]" /> {t.contact.selectVenueLabel}
               </label>
               <h3 className="font-judson font-bold text-2xl sm:text-3xl text-white">
-                Interaktywny lokalizator mapy restauracji
+                {t.contact.interactiveMapTitle}
               </h3>
             </div>
             <div className="w-full md:w-96 relative">
@@ -58,7 +60,7 @@ export default function ContactSection() {
                 }`}
               >
                 <span className="truncate mr-2 text-left">
-                  {selectedVenue.name} - {selectedVenue.street}
+                  {t.locations.branchNames[selectedVenue.id] || selectedVenue.name} ({t.locations.branchAddresses[selectedVenue.id]?.split(",")[0] || selectedVenue.street})
                 </span>
                 <span className="text-[#f26522] text-[10px]">▼</span>
               </button>
@@ -69,6 +71,7 @@ export default function ContactSection() {
                   <div className="absolute right-0 left-0 mt-1.5 bg-[#161616] border border-[#f26522] rounded-xl overflow-hidden shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
                     {LOCATIONS.map((loc) => {
                       const isSelected = selectedVenue.id === loc.id;
+                      const streetName = t.locations.branchAddresses[loc.id]?.split(",")[0] || loc.street;
                       return (
                         <button
                           key={loc.id}
@@ -84,7 +87,7 @@ export default function ContactSection() {
                           }`}
                         >
                           <span className="truncate mr-2">
-                            {loc.name} - {loc.street}
+                            {t.locations.branchNames[loc.id] || loc.name} ({streetName})
                           </span>
                         </button>
                       );
@@ -99,21 +102,21 @@ export default function ContactSection() {
               <div className="space-y-4 text-xs text-neutral-300">
                 <div className="space-y-1">
                   <span className="text-[10px] font-black text-[#f26522] uppercase tracking-widest bg-[#d9531e]/20 border border-[#d9531e]/40 px-2.5 py-0.5 rounded">
-                    WYBRANY LOKAL
+                    {t.contact.selectedVenueBadge}
                   </span>
                   <h4 className="font-judson font-bold text-2xl text-white pt-1">
-                    {selectedVenue.name}
+                    {t.locations.branchNames[selectedVenue.id] || selectedVenue.name}
                   </h4>
                   <p className="text-neutral-400 flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-[#f26522] shrink-0" />
-                    <span>{selectedVenue.street}, {selectedVenue.postCode} {selectedVenue.city}</span>
+                    <span>{t.locations.branchAddresses[selectedVenue.id] || `${selectedVenue.street}, ${selectedVenue.postCode} ${selectedVenue.city}`}</span>
                   </p>
                 </div>
 
                 <div className="space-y-3 pt-3 border-t border-white/10">
                   <div className="flex items-center justify-between">
                     <span className="text-neutral-400 flex items-center gap-1.5">
-                      <Phone className="w-4 h-4 text-emerald-400" /> Telefon:
+                      <Phone className="w-4 h-4 text-emerald-400" /> {t.contact.phoneLabel}
                     </span>
                     <a
                       href={`tel:${selectedVenue.phone.replace(/\s+/g, "")}`}
@@ -125,9 +128,9 @@ export default function ContactSection() {
 
                   <div className="flex items-center justify-between">
                     <span className="text-neutral-400 flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-[#e5a93c]" /> Godziny:
+                      <Clock className="w-4 h-4 text-[#e5a93c]" /> {t.contact.hoursLabel}
                     </span>
-                    <span className="font-bold text-white">{selectedVenue.hours}</span>
+                    <span className="font-bold text-white">{t.locations.branchHours[selectedVenue.id] || t.locations.hoursValue}</span>
                   </div>
                 </div>
               </div>
@@ -141,7 +144,7 @@ export default function ContactSection() {
                   rel="noopener noreferrer"
                   className="w-full flame-btn-gradient text-white font-bold text-xs uppercase py-3 rounded-xl flex items-center justify-center gap-2"
                 >
-                  <span>Otwórz w Google Maps</span>
+                  <span>{t.contact.openMaps}</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
@@ -169,33 +172,33 @@ export default function ContactSection() {
               />
               <div className="space-y-1">
                 <span className="text-xs font-bold text-[#f26522] uppercase tracking-wider">
-                  Zawsze świeże w Lublinie
+                  {t.contact.alwaysFresh}
                 </span>
                 <h4 className="font-judson font-bold text-white text-xl">
-                  Zamawiaj na gorąco i smacznie
+                  {t.contact.orderHot}
                 </h4>
                 <p className="text-xs text-neutral-300">
-                  Dostarczamy z 6 lokalnych oddziałów w Lublinie.
+                  {t.contact.deliveringFromBranches}
                 </p>
               </div>
             </div>
 
             <div className="glass-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
-              <h3 className="font-judson font-bold text-xl text-white">Kontakt z głównym oddziałem</h3>
+              <h3 className="font-judson font-bold text-xl text-white">{t.contact.mainBranchTitle}</h3>
               
               <div className="space-y-4 text-xs text-neutral-300">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-[#f26522] shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-extrabold text-white text-sm">Dostana Kebab Krakowskie Przedmieście</div>
-                    <div>Krakowskie Przedmieście 8, 20-400 Lublin</div>
+                    <div className="font-extrabold text-white text-sm">{t.locations.branchNames["krakowskie"] || "Dostana Kebab Krakowskie Przedmieście"}</div>
+                    <div>{t.locations.branchAddresses["krakowskie"] || "Krakowskie Przedmieście 8, 20-400 Lublin"}</div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <Phone className="w-5 h-5 text-emerald-400 shrink-0" />
                   <div>
-                    <div className="font-extrabold text-white">Bezpośredni telefon:</div>
+                    <div className="font-extrabold text-white">{t.contact.directPhone}</div>
                     <a href="tel:732816154" className="text-emerald-400 font-bold hover:underline">
                       732 816 154
                     </a>
@@ -205,8 +208,8 @@ export default function ContactSection() {
                 <div className="flex items-center gap-3">
                   <Clock className="w-5 h-5 text-[#e5a93c] shrink-0" />
                   <div>
-                    <div className="font-extrabold text-white">Godziny otwarcia:</div>
-                    <div>Poniedziałek - Niedziela: 11:00 - 21:30</div>
+                    <div className="font-extrabold text-white">{t.contact.openingHoursTitle}</div>
+                    <div>{t.contact.openingHoursValue}</div>
                   </div>
                 </div>
               </div>
@@ -214,22 +217,22 @@ export default function ContactSection() {
           </div>
           <div className="lg:col-span-7">
             <div className="glass-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
-              <h3 className="font-judson font-bold text-2xl text-white">Wyślij do nas wiadomość</h3>
+              <h3 className="font-judson font-bold text-2xl text-white">{t.contact.sendMessageTitle}</h3>
               
               {sent ? (
                 <div className="text-center py-12 space-y-4">
                   <div className="w-16 h-16 bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 rounded-full flex items-center justify-center mx-auto text-3xl">
                     <CheckCircle2 className="w-10 h-10" />
                   </div>
-                  <h4 className="font-judson font-bold text-2xl text-white">Wiadomość wysłana!</h4>
+                  <h4 className="font-judson font-bold text-2xl text-white">{t.contact.sentSuccessTitle}</h4>
                   <p className="text-xs text-neutral-300 max-w-sm mx-auto">
-                    Dziękujemy, <strong className="text-white">{name}</strong>! Otrzymaliśmy Twoją wiadomość i wkrótce odpowiemy.
+                    {t.contact.sentSuccessText}
                   </p>
                   <button
                     onClick={() => setSent(false)}
                     className="flame-btn-gradient text-white text-xs font-bold px-6 py-3 rounded inline-block"
                   >
-                    Wyślij kolejną wiadomość
+                    {t.contact.sendAnotherBtn}
                   </button>
                 </div>
               ) : (
@@ -237,28 +240,28 @@ export default function ContactSection() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block font-bold text-neutral-300 mb-1">
-                        Twoje imię *
+                        {t.contact.nameLabel}
                       </label>
                       <input
                         type="text"
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Jan Kowalski"
+                        placeholder={t.contact.namePlaceholder}
                         className="w-full bg-[#161616] border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-neutral-500 focus:outline-none focus:border-[#f26522]"
                       />
                     </div>
 
                     <div>
                       <label className="block font-bold text-neutral-300 mb-1">
-                        Adres e-mail *
+                        {t.contact.emailLabel}
                       </label>
                       <input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="jan.kowalski@example.com"
+                        placeholder={t.contact.emailPlaceholder}
                         className="w-full bg-[#161616] border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-neutral-500 focus:outline-none focus:border-[#f26522]"
                       />
                     </div>
@@ -266,14 +269,14 @@ export default function ContactSection() {
 
                   <div>
                     <label className="block font-bold text-neutral-300 mb-1">
-                      Twoja wiadomość *
+                      {t.contact.messageLabel}
                     </label>
                     <textarea
                       required
                       rows={4}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="W czym możemy pomóc?"
+                      placeholder={t.contact.messagePlaceholder}
                       className="w-full bg-[#161616] border border-white/10 rounded-xl p-4 text-white placeholder-neutral-500 focus:outline-none focus:border-[#f26522]"
                     />
                   </div>
@@ -282,7 +285,7 @@ export default function ContactSection() {
                     type="submit"
                     className="w-full flame-btn-gradient text-white font-bold uppercase py-3.5 rounded flex items-center justify-center gap-2"
                   >
-                    <Send className="w-4 h-4" /> WYŚLIJ WIADOMOŚĆ
+                    <Send className="w-4 h-4" /> {t.contact.submitBtn}
                   </button>
                 </form>
               )}

@@ -6,6 +6,17 @@ import AdminSidebar from "@/components/AdminSidebar";
 import AdminHeader from "@/components/AdminHeader";
 import CustomDatePicker from "@/components/CustomDatePicker";
 import { LOCATIONS } from "../../data/restaurantData";
+import { useLanguage } from "@/context/LanguageContext";
+import { 
+  formatLocationName, 
+  getTranslatedPayment, 
+  getTranslatedSource, 
+  getTranslatedFulfillment, 
+  getTranslatedStatusText, 
+  getTranslatedAddress, 
+  getTranslatedItemName,
+  getTranslatedCustomerName
+} from "@/lib/locationUtils";
 import { 
   CalendarDays, 
   ArrowUpRight, 
@@ -160,6 +171,8 @@ const INITIAL_ORDERS = [
 ];
 
 export default function AdminOrdersPage() {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
   const [searchQuery, setSearchQuery] = useState("");
   const [orders, setOrders] = useState(INITIAL_ORDERS);
   const [selectedOrder, setSelectedOrder] = useState<typeof INITIAL_ORDERS[0] | null>(null);
@@ -269,14 +282,14 @@ export default function AdminOrdersPage() {
               <div className="flex items-center gap-3 flex-wrap">
                 {/* Start Date Picker */}
                 <CustomDatePicker
-                  label="Od:"
+                  label={isPl ? "Od:" : "From:"}
                   value={startDate}
                   onChange={setStartDate}
                 />
 
                 {/* End Date Picker */}
                 <CustomDatePicker
-                  label="Do:"
+                  label={isPl ? "Do:" : "To:"}
                   value={endDate}
                   onChange={setEndDate}
                 />
@@ -284,7 +297,7 @@ export default function AdminOrdersPage() {
 
               <div className="flex items-center gap-3">
                 <button className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-xs font-bold text-neutral-300 flex items-center gap-2 transition-colors">
-                  <ArrowUpRight className="w-4 h-4 text-neutral-400" /> Export
+                  <ArrowUpRight className="w-4 h-4 text-neutral-400" /> {isPl ? "Eksportuj" : "Export"}
                 </button>
                 <button
                   type="button"
@@ -296,32 +309,32 @@ export default function AdminOrdersPage() {
                   }`}
                 >
                   <Search className="w-4 h-4" />
-                  <span>Szukaj (Search Filters)</span>
+                  <span>{isPl ? "Filtry wyszukiwania" : "Search Filters"}</span>
                   {showAdvancedSearch && <span className="w-1.5 h-1.5 rounded-full bg-white ml-0.5" />}
                 </button>
               </div>
             </div>
 
-            {/* Collapsible Advanced Search Panel (Matching all 13 inputs from user screenshot) */}
+            {/* Collapsible Advanced Search Panel */}
             {showAdvancedSearch && (
               <div className="bg-[#151515] border border-white/10 p-6 rounded-3xl space-y-5 animate-fadeIn shadow-2xl relative z-20">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div className="flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
                     <Filter className="w-4 h-4 text-[#f26522]" />
-                    <span>Zaawansowane wyszukiwanie (Advanced Search Filters)</span>
+                    <span>{isPl ? "Zaawansowane wyszukiwanie" : "Advanced Search Filters"}</span>
                   </div>
                   <button
                     onClick={() => {
-                      setFilterStatus("Wszystkie statusy (All statuses)");
+                      setFilterStatus(isPl ? "Wszystkie statusy" : "All statuses");
                       setFilterId("");
                       setFilterOrderNum("");
                       setFilterClientPhone("");
                       setFilterCity("");
                       setFilterStreet("");
-                      setFilterPayment("Wszystkie płatności (All payments)");
-                      setFilterFulfillment("Wszystkie sposoby (All methods)");
-                      setFilterVenue("Wszystkie lokale (All venues)");
-                      setFilterSource("Wszystkie źródła (All sources)");
+                      setFilterPayment(isPl ? "Wszystkie płatności" : "All payments");
+                      setFilterFulfillment(isPl ? "Wszystkie sposoby" : "All methods");
+                      setFilterVenue(isPl ? "Wszystkie lokale" : "All Locations");
+                      setFilterSource(isPl ? "Wszystkie źródła" : "All sources");
                       setFilterNip("");
                       setFilterInvoiceNum("");
                       setFilterDiscounted(false);
@@ -330,7 +343,7 @@ export default function AdminOrdersPage() {
                     }}
                     className="text-xs text-[#f26522] hover:underline font-semibold"
                   >
-                    Wyczyść filtry (Clear filters)
+                    {isPl ? "Wyczyść filtry" : "Clear filters"}
                   </button>
                 </div>
 
@@ -350,7 +363,7 @@ export default function AdminOrdersPage() {
                       </button>
                       {isStatusDropdownOpen && (
                         <div className="absolute top-full left-0 mt-1 w-full bg-[#1a1a1a] border border-white/15 rounded-xl shadow-2xl z-50 p-1 space-y-0.5 max-h-48 overflow-y-auto">
-                          {["Wszystkie statusy (All statuses)", "Delivered", "Cancelled", "Preparing", "New"].map((st) => (
+                          {(isPl ? ["Wszystkie statusy", "Delivered", "Cancelled", "Preparing", "New"] : ["All statuses", "Delivered", "Cancelled", "Preparing", "New"]).map((st) => (
                             <button
                               key={st}
                               type="button"
@@ -370,7 +383,7 @@ export default function AdminOrdersPage() {
                     <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">ID</label>
                     <input
                       type="text"
-                      placeholder="np. 60531484"
+                      placeholder={isPl ? "np. 60531484" : "e.g. 60531484"}
                       value={filterId}
                       onChange={(e) => setFilterId(e.target.value)}
                       className="w-full bg-[#0e0e0e] border border-white/15 focus:border-[#f26522] text-xs text-white rounded-xl px-3.5 py-2.5 focus:outline-none placeholder-neutral-600 transition-colors"
@@ -379,10 +392,10 @@ export default function AdminOrdersPage() {
 
                   {/* Field 3: Numer zamówienia */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Numer zamówienia</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Numer zamówienia" : "Order number"}</label>
                     <input
                       type="text"
-                      placeholder="np. 2"
+                      placeholder={isPl ? "np. 2" : "e.g. 2"}
                       value={filterOrderNum}
                       onChange={(e) => setFilterOrderNum(e.target.value)}
                       className="w-full bg-[#0e0e0e] border border-white/15 focus:border-[#f26522] text-xs text-white rounded-xl px-3.5 py-2.5 focus:outline-none placeholder-neutral-600 transition-colors"
@@ -391,7 +404,7 @@ export default function AdminOrdersPage() {
 
                   {/* Field 4: Telefon klienta */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Telefon klienta</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Telefon klienta" : "Customer phone"}</label>
                     <input
                       type="text"
                       placeholder="+48 000 000 000"
@@ -403,7 +416,7 @@ export default function AdminOrdersPage() {
 
                   {/* Field 5: Miasto */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Miasto</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Miasto" : "City"}</label>
                     <input
                       type="text"
                       placeholder="Lublin"
@@ -415,10 +428,10 @@ export default function AdminOrdersPage() {
 
                   {/* Field 6: Ulica */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Ulica</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Ulica" : "Street"}</label>
                     <input
                       type="text"
-                      placeholder="Zygmunta Augusta 39"
+                      placeholder={isPl ? "np. Zygmunta Augusta 39" : "e.g. 39 Zygmunta Augusta St."}
                       value={filterStreet}
                       onChange={(e) => setFilterStreet(e.target.value)}
                       className="w-full bg-[#0e0e0e] border border-white/15 focus:border-[#f26522] text-xs text-white rounded-xl px-3.5 py-2.5 focus:outline-none placeholder-neutral-600 transition-colors"
@@ -427,19 +440,21 @@ export default function AdminOrdersPage() {
 
                   {/* Field 7: Płatność */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Płatność</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Płatność" : "Payment"}</label>
                     <div className="relative" tabIndex={0} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsPaymentDropdownOpen(false); }}>
                       <button
                         type="button"
                         onClick={() => setIsPaymentDropdownOpen(!isPaymentDropdownOpen)}
                         className="w-full bg-[#0e0e0e] border border-white/15 hover:border-white/25 text-xs text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between focus:outline-none focus:border-[#f26522] font-medium"
                       >
-                        <span className="truncate">{filterPayment}</span>
+                        <span className="truncate">{getTranslatedPayment(filterPayment, isPl)}</span>
                         <ChevronDown className={`w-3.5 h-3.5 text-[#f26522] transition-transform ${isPaymentDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
                       {isPaymentDropdownOpen && (
                         <div className="absolute top-full left-0 mt-1 w-full bg-[#1a1a1a] border border-white/15 rounded-xl shadow-2xl z-50 p-1 space-y-0.5 max-h-48 overflow-y-auto">
-                          {["Wszystkie płatności (All payments)", "Płatność online", "Gotówka w lokalu", "Karta przy odbiorze"].map((pm) => (
+                          {(isPl 
+                            ? ["Wszystkie płatności", "Płatność online", "Gotówka w lokalu", "Karta przy odbiorze", "Gotówka przy odbiorze"] 
+                            : ["All payments", "Online payment", "Cash at venue", "Card on delivery", "Cash on delivery"]).map((pm) => (
                             <button
                               key={pm}
                               type="button"
@@ -456,19 +471,19 @@ export default function AdminOrdersPage() {
 
                   {/* Field 8: Sposób realizacji */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Sposób realizacji</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Sposób realizacji" : "Fulfillment method"}</label>
                     <div className="relative" tabIndex={0} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsFulfillmentDropdownOpen(false); }}>
                       <button
                         type="button"
                         onClick={() => setIsFulfillmentDropdownOpen(!isFulfillmentDropdownOpen)}
                         className="w-full bg-[#0e0e0e] border border-white/15 hover:border-white/25 text-xs text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between focus:outline-none focus:border-[#f26522] font-medium"
                       >
-                        <span className="truncate">{filterFulfillment}</span>
+                        <span className="truncate">{getTranslatedFulfillment(filterFulfillment, isPl)}</span>
                         <ChevronDown className={`w-3.5 h-3.5 text-[#f26522] transition-transform ${isFulfillmentDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
                       {isFulfillmentDropdownOpen && (
                         <div className="absolute top-full left-0 mt-1 w-full bg-[#1a1a1a] border border-white/15 rounded-xl shadow-2xl z-50 p-1 space-y-0.5 max-h-48 overflow-y-auto">
-                          {["Wszystkie sposoby (All methods)", "Dostawa", "Odbiór osobisty"].map((fm) => (
+                          {(isPl ? ["Wszystkie sposoby", "Dostawa", "Odbiór osobisty"] : ["All methods", "Delivery", "Takeaway / Pickup"]).map((fm) => (
                             <button
                               key={fm}
                               type="button"
@@ -485,24 +500,24 @@ export default function AdminOrdersPage() {
 
                   {/* Field 9: Lokal */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Lokal</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Lokal" : "Venue"}</label>
                     <div className="relative" tabIndex={0} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsVenueDropdownOpen(false); }}>
                       <button
                         type="button"
                         onClick={() => setIsVenueDropdownOpen(!isVenueDropdownOpen)}
                         className="w-full bg-[#0e0e0e] border border-white/15 hover:border-white/25 text-xs text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between focus:outline-none focus:border-[#f26522] font-medium"
                       >
-                        <span className="truncate">{filterVenue}</span>
+                        <span className="truncate">{formatLocationName(filterVenue, isPl)}</span>
                         <ChevronDown className={`w-3.5 h-3.5 text-[#f26522] transition-transform ${isVenueDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
                       {isVenueDropdownOpen && (
                         <div className="absolute top-full left-0 mt-1 w-full bg-[#1a1a1a] border border-white/15 rounded-xl shadow-2xl z-50 p-1 space-y-0.5 max-h-48 overflow-y-auto">
                           <button
                             type="button"
-                            onClick={() => { setFilterVenue("Wszystkie lokale (All venues)"); setIsVenueDropdownOpen(false); }}
-                            className={`w-full text-left px-3 py-2 rounded-lg ${filterVenue.startsWith("Wszystkie") ? "bg-[#f26522]/20 text-[#f26522] font-bold" : "text-neutral-300 hover:bg-white/5 hover:text-white"}`}
+                            onClick={() => { setFilterVenue("Wszystkie lokale"); setIsVenueDropdownOpen(false); }}
+                            className={`w-full text-left px-3 py-2 rounded-lg ${filterVenue.startsWith("Wszystkie") || filterVenue.startsWith("All") ? "bg-[#f26522]/20 text-[#f26522] font-bold" : "text-neutral-300 hover:bg-white/5 hover:text-white"}`}
                           >
-                            Wszystkie lokale (All venues)
+                            {isPl ? "Wszystkie lokale" : "All Locations"}
                           </button>
                           {LOCATIONS.map((loc) => (
                             <button
@@ -511,7 +526,7 @@ export default function AdminOrdersPage() {
                               onClick={() => { setFilterVenue(loc.name); setIsVenueDropdownOpen(false); }}
                               className={`w-full text-left px-3 py-2 rounded-lg ${filterVenue === loc.name ? "bg-[#f26522]/20 text-[#f26522] font-bold" : "text-neutral-300 hover:bg-white/5 hover:text-white"}`}
                             >
-                              {loc.name}
+                              {formatLocationName(loc.name, isPl)}
                             </button>
                           ))}
                         </div>
@@ -521,19 +536,21 @@ export default function AdminOrdersPage() {
 
                   {/* Field 10: Źródło */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Źródło</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Źródło" : "Source"}</label>
                     <div className="relative" tabIndex={0} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsSourceDropdownOpen(false); }}>
                       <button
                         type="button"
                         onClick={() => setIsSourceDropdownOpen(!isSourceDropdownOpen)}
                         className="w-full bg-[#0e0e0e] border border-white/15 hover:border-white/25 text-xs text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between focus:outline-none focus:border-[#f26522] font-medium"
                       >
-                        <span className="truncate">{filterSource}</span>
+                        <span className="truncate">{getTranslatedSource(filterSource, isPl)}</span>
                         <ChevronDown className={`w-3.5 h-3.5 text-[#f26522] transition-transform ${isSourceDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
                       {isSourceDropdownOpen && (
                         <div className="absolute top-full left-0 mt-1 w-full bg-[#1a1a1a] border border-white/15 rounded-xl shadow-2xl z-50 p-1 space-y-0.5 max-h-48 overflow-y-auto">
-                          {["Wszystkie źródła (All sources)", "Strona WWW", "Aplikacja Android", "Aplikacja iOS", "Telefon"].map((src) => (
+                          {(isPl 
+                            ? ["Wszystkie źródła", "Strona WWW", "Aplikacja Android", "Aplikacja iOS", "Telefon"] 
+                            : ["All sources", "Website", "Android App", "iOS App", "Phone"]).map((src) => (
                             <button
                               key={src}
                               type="button"
@@ -550,10 +567,10 @@ export default function AdminOrdersPage() {
 
                   {/* Field 11: NIP */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">NIP</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "NIP" : "Tax ID (NIP)"}</label>
                     <input
                       type="text"
-                      placeholder="Numer NIP"
+                      placeholder={isPl ? "Numer NIP" : "Tax ID number"}
                       value={filterNip}
                       onChange={(e) => setFilterNip(e.target.value)}
                       className="w-full bg-[#0e0e0e] border border-white/15 focus:border-[#f26522] text-xs text-white rounded-xl px-3.5 py-2.5 focus:outline-none placeholder-neutral-600 transition-colors"
@@ -562,10 +579,10 @@ export default function AdminOrdersPage() {
 
                   {/* Field 12: Numer faktury */}
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Numer faktury</label>
+                    <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Numer faktury" : "Invoice number"}</label>
                     <input
                       type="text"
-                      placeholder="np. FV/2026/09/12"
+                      placeholder={isPl ? "np. FV/2026/09/12" : "e.g. INV/2026/09/12"}
                       value={filterInvoiceNum}
                       onChange={(e) => setFilterInvoiceNum(e.target.value)}
                       className="w-full bg-[#0e0e0e] border border-white/15 focus:border-[#f26522] text-xs text-white rounded-xl px-3.5 py-2.5 focus:outline-none placeholder-neutral-600 transition-colors"
@@ -576,7 +593,7 @@ export default function AdminOrdersPage() {
                 {/* Section 13: Inne (Checkboxes) & Szukaj Submit Button */}
                 <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-2">
-                    <span className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Inne</span>
+                    <span className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">{isPl ? "Inne opcje" : "Other options"}</span>
                     <div className="flex flex-wrap items-center gap-5 text-xs text-neutral-300">
                       <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors">
                         <input
@@ -585,7 +602,7 @@ export default function AdminOrdersPage() {
                           onChange={(e) => setFilterDiscounted(e.target.checked)}
                           className="w-4 h-4 rounded accent-[#f26522] bg-[#0e0e0e] border-white/20 cursor-pointer"
                         />
-                        <span>Zamówienia z obniżoną kwotą</span>
+                        <span>{isPl ? "Zamówienia z obniżoną kwotą" : "Discounted orders"}</span>
                       </label>
 
                       <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors">
@@ -595,7 +612,7 @@ export default function AdminOrdersPage() {
                           onChange={(e) => setFilterWithInvoice(e.target.checked)}
                           className="w-4 h-4 rounded accent-[#f26522] bg-[#0e0e0e] border-white/20 cursor-pointer"
                         />
-                        <span>Zamówienia z fakturą</span>
+                        <span>{isPl ? "Zamówienia z fakturą" : "Orders with invoice"}</span>
                       </label>
 
                       <label className="flex items-center gap-2 cursor-pointer hover:text-white transition-colors">
@@ -605,7 +622,7 @@ export default function AdminOrdersPage() {
                           onChange={(e) => setFilterPreorder(e.target.checked)}
                           className="w-4 h-4 rounded accent-[#f26522] bg-[#0e0e0e] border-white/20 cursor-pointer"
                         />
-                        <span>Zamówienia z wyprzedzeniem</span>
+                        <span>{isPl ? "Zamówienia z wyprzedzeniem" : "Pre-orders"}</span>
                       </label>
                     </div>
                   </div>
@@ -616,7 +633,7 @@ export default function AdminOrdersPage() {
                     className="px-6 py-2.5 bg-[#f26522] hover:bg-[#d95318] text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#f26522]/30 active:scale-95"
                   >
                     <Search className="w-4 h-4" />
-                    <span>Szukaj (Search)</span>
+                    <span>{isPl ? "Szukaj" : "Search"}</span>
                   </button>
                 </div>
               </div>
@@ -626,9 +643,11 @@ export default function AdminOrdersPage() {
             <div className="bg-[#151515] border border-white/10 rounded-3xl p-6 space-y-4 relative">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-judson font-bold text-xl text-white">Orders</h3>
+                  <h3 className="font-judson font-bold text-xl text-white">
+                    {isPl ? "Lista Zamówień" : "Orders List"}
+                  </h3>
                   <p className="text-xs text-neutral-400">
-                    Zamówienia dla: <span className="font-bold text-white">{searchQuery || "Wszystkie lokale"}</span> (Suma: <span className="font-bold text-[#f26522]">{totalSum.toFixed(2)} PLN</span>)
+                    {isPl ? "Zamówienia dla: " : "Orders for: "}<span className="font-bold text-white">{formatLocationName(searchQuery, isPl) || (isPl ? "Wszystkie lokale" : "All Locations")}</span> ({isPl ? "Suma: " : "Total: "}<span className="font-bold text-[#f26522]">{totalSum.toFixed(2)} PLN</span>)
                   </p>
                 </div>
                 
@@ -637,29 +656,29 @@ export default function AdminOrdersPage() {
                   <button
                     onClick={() => setIsColumnPickerOpen(!isColumnPickerOpen)}
                     className="p-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-neutral-300 hover:text-white transition-all active:scale-95"
-                    title="Ustawienia widoczności kolumn"
+                    title={isPl ? "Ustawienia widoczności kolumn" : "Column visibility settings"}
                   >
                     <Settings className="w-4 h-4 text-[#f26522]" />
                   </button>
 
                   {/* Columns Selector Dropdown */}
                   {isColumnPickerOpen && (
-                    <div className="absolute right-0 top-12 z-40 bg-[#1a1a1a] border border-white/15 rounded-2xl p-4 w-56 shadow-2xl space-y-3 animate-fadeIn">
+                    <div className="absolute right-0 top-12 z-40 bg-[#1a1a1a] border border-white/15 rounded-2xl p-4 w-60 shadow-2xl space-y-3 animate-fadeIn">
                       <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                        <span className="font-bold text-white text-xs uppercase tracking-wider">Kolumny</span>
+                        <span className="font-bold text-white text-xs uppercase tracking-wider">{isPl ? "Kolumny" : "Columns"}</span>
                         <div className="flex gap-2">
                           <button
                             onClick={() => toggleAllColumns(true)}
                             className="text-[10px] text-[#f26522] hover:underline font-bold"
                           >
-                            Wszystkie
+                            {isPl ? "Wszystkie" : "All"}
                           </button>
                           <span className="text-neutral-600">|</span>
                           <button
                             onClick={() => toggleAllColumns(false)}
                             className="text-[10px] text-neutral-400 hover:underline font-bold"
                           >
-                            Brak
+                            {isPl ? "Brak" : "None"}
                           </button>
                         </div>
                       </div>
@@ -667,19 +686,19 @@ export default function AdminOrdersPage() {
                       <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
                         {[
                           { key: "id", label: "ID" },
-                          { key: "number", label: "Number" },
-                          { key: "startOrder", label: "Start order" },
-                          { key: "placingOrder", label: "Pricing an order" },
-                          { key: "serviceTime", label: "Service time" },
+                          { key: "number", label: isPl ? "Numer" : "Number" },
+                          { key: "startOrder", label: isPl ? "Rozpoczęcie zamówienia" : "Start order" },
+                          { key: "placingOrder", label: isPl ? "Złożenie zamówienia" : "Pricing an order" },
+                          { key: "serviceTime", label: isPl ? "Czas realizacji" : "Service time" },
                           { key: "status", label: "Status" },
-                          { key: "client", label: "Client" },
-                          { key: "address", label: "Delivery address" },
-                          { key: "payment", label: "Payment" },
-                          { key: "local", label: "Local" },
-                          { key: "source", label: "Source" },
-                          { key: "together", label: "Together" },
-                          { key: "paragon", label: "Paragon" },
-                          { key: "invoice", label: "Invoice" },
+                          { key: "client", label: isPl ? "Klient" : "Client" },
+                          { key: "address", label: isPl ? "Adres dostawy" : "Delivery address" },
+                          { key: "payment", label: isPl ? "Płatność" : "Payment" },
+                          { key: "local", label: isPl ? "Lokal" : "Venue" },
+                          { key: "source", label: isPl ? "Źródło" : "Source" },
+                          { key: "together", label: isPl ? "Razem" : "Together" },
+                          { key: "paragon", label: isPl ? "Paragon" : "Receipt" },
+                          { key: "invoice", label: isPl ? "Faktura" : "Invoice" },
                         ].map((col) => {
                           const isChecked = visibleColumns[col.key as keyof typeof visibleColumns];
                           return (
@@ -710,19 +729,19 @@ export default function AdminOrdersPage() {
                   <thead className="bg-[#0e0e0e] text-neutral-400 uppercase tracking-wider text-[10px] border-b border-white/10">
                     <tr>
                       {visibleColumns.id && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">ID ↑↓</th>}
-                      {visibleColumns.number && <th className="p-2.5 sm:p-3.5 text-center whitespace-nowrap">Number ↑↓</th>}
-                      {visibleColumns.startOrder && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Start order ↓</th>}
-                      {visibleColumns.placingOrder && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Pricing an order ↑↓</th>}
-                      {visibleColumns.serviceTime && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Service time</th>}
+                      {visibleColumns.number && <th className="p-2.5 sm:p-3.5 text-center whitespace-nowrap">{isPl ? "Numer ↑↓" : "Number ↑↓"}</th>}
+                      {visibleColumns.startOrder && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Rozpoczęcie ↓" : "Start order ↓"}</th>}
+                      {visibleColumns.placingOrder && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Złożenie ↑↓" : "Pricing an order ↑↓"}</th>}
+                      {visibleColumns.serviceTime && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Czas realizacji" : "Service time"}</th>}
                       {visibleColumns.status && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Status ↑↓</th>}
-                      {visibleColumns.client && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Client ↑↓</th>}
-                      {visibleColumns.address && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Delivery address ↑↓</th>}
-                      {visibleColumns.payment && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Payment</th>}
-                      {visibleColumns.local && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Local ↑↓</th>}
-                      {visibleColumns.source && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Source ↑↓</th>}
-                      {visibleColumns.together && <th className="p-2.5 sm:p-3.5 text-right whitespace-nowrap">Together ↑↓</th>}
-                      {visibleColumns.paragon && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Paragon ↑↓</th>}
-                      {visibleColumns.invoice && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">Invoice ↑↓</th>}
+                      {visibleColumns.client && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Klient ↑↓" : "Client ↑↓"}</th>}
+                      {visibleColumns.address && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Adres dostawy ↑↓" : "Delivery address ↑↓"}</th>}
+                      {visibleColumns.payment && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Płatność" : "Payment"}</th>}
+                      {visibleColumns.local && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Lokal ↑↓" : "Venue ↑↓"}</th>}
+                      {visibleColumns.source && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Źródło ↑↓" : "Source ↑↓"}</th>}
+                      {visibleColumns.together && <th className="p-2.5 sm:p-3.5 text-right whitespace-nowrap">{isPl ? "Razem ↑↓" : "Together ↑↓"}</th>}
+                      {visibleColumns.paragon && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Paragon ↑↓" : "Receipt ↑↓"}</th>}
+                      {visibleColumns.invoice && <th className="p-2.5 sm:p-3.5 whitespace-nowrap">{isPl ? "Faktura ↑↓" : "Invoice ↑↓"}</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
@@ -755,29 +774,29 @@ export default function AdminOrdersPage() {
                             <span className={`text-[11px] sm:text-xs font-semibold ${
                               order.status === "Cancelled" ? "text-red-400" : "text-emerald-400"
                             }`}>
-                              {order.statusText}
+                              {getTranslatedStatusText(order.statusText, isPl)}
                             </span>
                           </td>
                         )}
                         {visibleColumns.client && (
                           <td className="p-2.5 sm:p-3.5 whitespace-nowrap">
-                            <div className="font-bold text-[#f26522] hover:underline cursor-pointer">{order.customer}</div>
+                            <div className="font-bold text-[#f26522] hover:underline cursor-pointer">{getTranslatedCustomerName(order.customer, isPl)}</div>
                             <div className="text-[10px] sm:text-[11px] text-neutral-400 font-mono">{order.phone}</div>
                           </td>
                         )}
                         {visibleColumns.address && (
                           <td className="p-2.5 sm:p-3.5 text-neutral-300 max-w-[180px] leading-relaxed text-[10px] sm:text-[11px]">
-                            {order.address}
+                            {getTranslatedAddress(order.address, isPl)}
                           </td>
                         )}
                         {visibleColumns.payment && (
-                          <td className="p-2.5 sm:p-3.5 text-neutral-300 whitespace-nowrap">{order.payment}</td>
+                          <td className="p-2.5 sm:p-3.5 text-neutral-300 whitespace-nowrap">{getTranslatedPayment(order.payment, isPl)}</td>
                         )}
                         {visibleColumns.local && (
-                          <td className="p-2.5 sm:p-3.5 text-neutral-300 whitespace-nowrap">{order.location}</td>
+                          <td className="p-2.5 sm:p-3.5 text-neutral-300 whitespace-nowrap">{formatLocationName(order.location, isPl)}</td>
                         )}
                         {visibleColumns.source && (
-                          <td className="p-2.5 sm:p-3.5 text-neutral-400 whitespace-nowrap">{order.source}</td>
+                          <td className="p-2.5 sm:p-3.5 text-neutral-400 whitespace-nowrap">{getTranslatedSource(order.source, isPl)}</td>
                         )}
                         {visibleColumns.together && (
                           <td className="p-2.5 sm:p-3.5 font-bold text-white text-right text-xs sm:text-sm whitespace-nowrap">{order.total.toFixed(2)} PLN</td>
@@ -804,7 +823,9 @@ export default function AdminOrdersPage() {
           <div className="bg-[#151515] border border-white/10 rounded-3xl max-w-lg w-full p-6 space-y-6 shadow-2xl animate-scaleUp">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
-                <h3 className="font-judson font-bold text-2xl text-white">Szczegóły Zamówienia {selectedOrder.id}</h3>
+                <h3 className="font-judson font-bold text-2xl text-white">
+                  {isPl ? `Szczegóły Zamówienia ${selectedOrder.id}` : `Order Details #${selectedOrder.id}`}
+                </h3>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
@@ -816,18 +837,20 @@ export default function AdminOrdersPage() {
 
             <div className="space-y-4">
               <div className="bg-[#0e0e0e] border border-white/10 rounded-2xl p-4 space-y-1.5 text-xs">
-                <div className="text-neutral-400 font-bold uppercase tracking-wider">Dane Klienta</div>
-                <div className="font-semibold text-white text-sm">{selectedOrder.customer}</div>
-                <div className="text-neutral-400">Telefon: {selectedOrder.phone}</div>
-                <div className="text-neutral-400">Adres: {selectedOrder.address}</div>
+                <div className="text-neutral-400 font-bold uppercase tracking-wider">{isPl ? "Dane Klienta" : "Customer Info"}</div>
+                <div className="font-semibold text-white text-sm">{getTranslatedCustomerName(selectedOrder.customer, isPl)}</div>
+                <div className="text-neutral-400">{isPl ? "Telefon: " : "Phone: "}{selectedOrder.phone}</div>
+                <div className="text-neutral-400">{isPl ? "Adres: " : "Address: "}{getTranslatedAddress(selectedOrder.address, isPl)}</div>
+                <div className="text-neutral-400">{isPl ? "Płatność: " : "Payment: "}{getTranslatedPayment(selectedOrder.payment, isPl)}</div>
+                <div className="text-neutral-400">{isPl ? "Lokal: " : "Venue: "}{formatLocationName(selectedOrder.location, isPl)}</div>
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs text-neutral-400 font-bold uppercase tracking-wider">Zamówione Pozycje</div>
+                <div className="text-xs text-neutral-400 font-bold uppercase tracking-wider">{isPl ? "Zamówione Pozycje" : "Ordered Items"}</div>
                 <div className="divide-y divide-white/5 border border-white/10 rounded-2xl p-3 bg-[#0e0e0e] text-xs">
                   {selectedOrder.items.map((item, idx) => (
                     <div key={idx} className="py-2 flex items-center justify-between">
-                      <span className="text-white font-medium">{item.qty}x {item.name}</span>
+                      <span className="text-white font-medium">{item.qty}x {getTranslatedItemName(item.name, isPl)}</span>
                       <span className="font-bold text-[#f26522]">{item.price * item.qty}.00 PLN</span>
                     </div>
                   ))}
@@ -835,7 +858,7 @@ export default function AdminOrdersPage() {
               </div>
 
               <div className="flex items-center justify-between pt-2 border-t border-white/10 text-sm font-bold">
-                <span>Razem do zapłaty:</span>
+                <span>{isPl ? "Razem do zapłaty:" : "Total Amount:"}</span>
                 <span className="text-xl text-[#f26522]">{selectedOrder.total.toFixed(2)} PLN</span>
               </div>
             </div>
@@ -845,7 +868,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setSelectedOrder(null)}
                 className="w-full flame-btn-gradient text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider"
               >
-                Zamknij Okno
+                {isPl ? "Zamknij Okno" : "Close"}
               </button>
             </div>
           </div>

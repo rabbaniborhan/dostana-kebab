@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { Bell, RefreshCw, ChevronDown, MapPin, Check, Menu, X } from "lucide-react";
 import AdminSidebar from "./AdminSidebar";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocationName } from "@/lib/locationUtils";
 
 export const ALL_VENUES_OPTION = "Wszystkie lokale";
 
@@ -55,26 +58,34 @@ export default function AdminHeader({
     v.toLowerCase().includes(filterText.toLowerCase())
   );
 
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   const getTabTitle = (tab: string) => {
     switch (tab) {
       case "overview":
-        return "Przegląd Ogólny";
+        return isPl ? "Przegląd Ogólny" : "Dashboard Overview";
       case "orders":
-        return "Zarządzanie Zamówieniami";
+        return isPl ? "Zarządzanie Zamówieniami" : "Order Management";
       case "reservations":
-        return "Rezerwacje Stolików";
+        return isPl ? "Rezerwacje Stolików" : "Table Reservations";
       case "customers":
-        return "Baza Klientów & CRM";
+        return isPl ? "Baza Klientów & CRM" : "Customer Base & CRM";
       case "statistics":
-        return "Statystyki & Raporty Finansowe";
+        return isPl ? "Statystyki & Raporty Finansowe" : "Statistics & Financial Reports";
       case "menu":
-        return "Menu";
+        return isPl ? "Menu" : "Menu";
       case "locations":
-        return "Lokale";
+        return isPl ? "Lokale" : "Locations & Venues";
       default:
-        return "Panel Administratora";
+        return isPl ? "Panel Administratora" : "Admin Panel";
     }
   };
+
+  const allVenuesText = isPl ? "Wszystkie lokale" : "All Locations";
+  const displayCurrentVenue = (!currentVenue || currentVenue === ALL_VENUES_OPTION) 
+    ? allVenuesText 
+    : currentVenue;
 
   return (
     <>
@@ -87,7 +98,7 @@ export default function AdminHeader({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-white md:hidden transition-colors"
-              aria-label="Otwórz nawigację"
+              aria-label={isPl ? "Otwórz nawigację" : "Open navigation"}
             >
               <Menu className="w-5 h-5 text-[#f26522]" />
             </button>
@@ -97,7 +108,7 @@ export default function AdminHeader({
               </h1>
               <p className="text-[11px] sm:text-xs text-neutral-400 flex items-center gap-1.5 sm:gap-2 mt-0.5">
                 <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Na żywo • Aktualny stan</span>
+                <span>{isPl ? "Na żywo • Aktualny stan" : "Live • Current Status"}</span>
               </p>
             </div>
           </div>
@@ -122,7 +133,7 @@ export default function AdminHeader({
             >
               <div className="flex items-center gap-2 truncate">
                 <MapPin className="w-4 h-4 text-[#f26522] shrink-0" />
-                <span className="truncate font-semibold">{currentVenue || ALL_VENUES_OPTION}</span>
+                <span className="truncate font-semibold">{formatLocationName(displayCurrentVenue, isPl)}</span>
               </div>
               <ChevronDown
                 className={`w-4 h-4 text-neutral-400 shrink-0 transition-transform ${
@@ -140,7 +151,7 @@ export default function AdminHeader({
                     type="text"
                     value={filterText}
                     onChange={(e) => setFilterText(e.target.value)}
-                    placeholder="Filtruj lokale..."
+                    placeholder={isPl ? "Filtruj lokale..." : "Filter locations..."}
                     className="w-full bg-[#0e0e0e] border border-white/10 text-xs text-white rounded-xl px-3 py-2 focus:outline-none focus:border-[#f26522] placeholder-neutral-500"
                     autoFocus
                   />
@@ -161,7 +172,7 @@ export default function AdminHeader({
                             : "text-neutral-300 hover:bg-white/10 hover:text-white"
                         }`}
                       >
-                        <span className="truncate">{venue}</span>
+                        <span className="truncate">{formatLocationName(venue, isPl)}</span>
                         {isSelected && <Check className="w-3.5 h-3.5 text-white shrink-0 ml-2" />}
                       </button>
                     );
@@ -170,6 +181,9 @@ export default function AdminHeader({
               </div>
             )}
           </div>
+
+          {/* Language Switcher */}
+          <LanguageSwitcher variant="button" />
 
           {/* Refresh button */}
           {onRefresh && (

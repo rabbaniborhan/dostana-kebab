@@ -74,10 +74,14 @@ function GlobalModalContainer({ children }: { children: ReactNode }) {
   );
 }
 
+import { LanguageProvider } from "@/context/LanguageContext";
+
 export default function LayoutWrapper({ children }: { children: ReactNode }) {
   return (
-    <CartProvider>
-      <GlobalModalContainer>{children}</GlobalModalContainer>
-    </CartProvider>
+    <LanguageProvider>
+      <CartProvider>
+        <GlobalModalContainer>{children}</GlobalModalContainer>
+      </CartProvider>
+    </LanguageProvider>
   );
 }

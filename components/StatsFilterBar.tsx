@@ -5,6 +5,8 @@ import { Filter, ExternalLink } from "lucide-react";
 import DatePresetFilter from "./DatePresetFilter";
 import CustomDropdown from "./CustomDropdown";
 import { LOCATIONS } from "@/app/data/restaurantData";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocationName } from "@/lib/locationUtils";
 
 interface StatsFilterBarProps {
   activePreset: string;
@@ -37,21 +39,34 @@ export default function StatsFilterBar({
   endDate,
   onEndDateChange,
 
-  selectedCompareMode = "Porównaj z ubiegłym rokiem",
+  selectedCompareMode,
   onCompareModeChange,
-  compareOptions = ["Porównaj z ubiegłym rokiem", "Porównaj z poprzednim okresem", "Nie porównuj"],
+  compareOptions,
 
   showFilters = false,
   onToggleFilters,
-  selectedVenue = "Wszystkie lokale",
+  selectedVenue,
   onVenueChange,
-  selectedSalesChannel = "Wszystkie kanały",
+  selectedSalesChannel,
   onSalesChannelChange,
 
   onExportCSV,
 }: StatsFilterBarProps) {
-  const venueOptions = ["Wszystkie lokale", ...LOCATIONS.map((loc) => loc.name)];
-  const channelOptions = [
+  const { language, t } = useLanguage();
+  const isPl = language === "pl";
+
+  const defaultCompareOptions = isPl 
+    ? ["Porównaj z ubiegłym rokiem", "Porównaj z poprzednim okresem", "Nie porównuj"]
+    : ["Compare with previous year", "Compare with previous period", "Do not compare"];
+
+  const activeCompareOptions = compareOptions || defaultCompareOptions;
+  const currentCompareMode = selectedCompareMode || activeCompareOptions[0];
+
+  const allVenuesLabel = isPl ? "Wszystkie lokale" : "All Locations";
+  const venueOptions = [allVenuesLabel, ...LOCATIONS.map((loc) => formatLocationName(loc.id, isPl))];
+
+  const allChannelsLabel = isPl ? "Wszystkie kanały" : "All channels";
+  const channelOptions = isPl ? [
     "Wszystkie kanały",
     "Strona WWW",
     "Zamówienie głosowe",
@@ -68,13 +83,30 @@ export default function StatsFilterBar({
     "Bolt Food",
     "Własne",
     "POS"
+  ] : [
+    "All channels",
+    "Website",
+    "Voice order",
+    "Phone",
+    "Dine-in",
+    "QR Waiter",
+    "App",
+    "Android App",
+    "iOS App",
+    "Portal 1",
+    "Uber Eats",
+    "Glovo",
+    "Wolt",
+    "Bolt Food",
+    "In-house",
+    "POS"
   ];
 
   return (
-    <div className="bg-[#141414] border border-white/10 rounded-2xl p-4 shadow-xl mb-6 space-y-4 relative z-30">
+    <div className="bg-[#141414] border border-white/10 rounded-2xl p-4 shadow-xl mb-6 space-y-4 relative z-30 font-lato">
       {/* Top Filter Control Bar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        {/* Date Presets & Custom Pickers Side-by-Side */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* Date Presets & Custom Pickers */}
         <DatePresetFilter
           activePreset={activePreset}
           onPresetChange={onPresetChange}
@@ -84,12 +116,12 @@ export default function StatsFilterBar({
           onEndDateChange={onEndDateChange}
         />
 
-        {/* Right Actions (Compare, Filter, Export) Side-by-Side */}
+        {/* Right Actions (Compare, Filter, Export) */}
         <div className="flex flex-wrap items-center gap-2">
           {onCompareModeChange && (
             <CustomDropdown
-              options={compareOptions}
-              selectedOption={selectedCompareMode}
+              options={activeCompareOptions}
+              selectedOption={currentCompareMode}
               onSelect={onCompareModeChange}
               className="w-48 sm:w-56"
             />
@@ -106,7 +138,7 @@ export default function StatsFilterBar({
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
-              <span>Filtry</span>
+              <span>{isPl ? "Filtry" : "Filters"}</span>
             </button>
           )}
 
@@ -117,7 +149,7 @@ export default function StatsFilterBar({
               className="px-3.5 py-2 rounded-xl bg-[#0e0e0e] border border-white/10 text-xs font-semibold text-neutral-300 hover:text-white hover:border-[#f26522]/50 flex items-center gap-1.5 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5 text-[#f26522]" />
-              <span>Eksportuj CSV</span>
+              <span>{isPl ? "Eksportuj CSV" : "Export CSV"}</span>
             </button>
           )}
         </div>
@@ -128,18 +160,18 @@ export default function StatsFilterBar({
         <div className="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 animate-fadeIn">
           {onVenueChange && (
             <CustomDropdown
-              label="Lokal"
+              label={isPl ? "Lokal" : "Venue / Branch"}
               options={venueOptions}
-              selectedOption={selectedVenue}
+              selectedOption={formatLocationName(selectedVenue, isPl) || venueOptions[0]}
               onSelect={onVenueChange}
             />
           )}
 
           {onSalesChannelChange && (
             <CustomDropdown
-              label="Kanał sprzedaży"
+              label={isPl ? "Kanał sprzedaży" : "Sales channel"}
               options={channelOptions}
-              selectedOption={selectedSalesChannel}
+              selectedOption={selectedSalesChannel || channelOptions[0]}
               onSelect={onSalesChannelChange}
             />
           )}

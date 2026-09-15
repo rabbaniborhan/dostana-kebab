@@ -4,9 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { MapPin, Phone, Clock, Utensils, ArrowRight, CheckCircle2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function QuickInfoSection() {
   const { currentLocation } = useCart();
+  const { t } = useLanguage();
 
   const branchSlug = currentLocation?.id || "dostana-kebab-lipowa";
 
@@ -23,10 +25,10 @@ export default function QuickInfoSection() {
                 <MapPin className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-judson font-bold text-2xl text-white">Gdzie jesteśmy?</h3>
-                <p className="text-xs font-bold text-[#f26522]">{currentLocation.name}</p>
+                <h3 className="font-judson font-bold text-2xl text-white">{t.quickInfo.whereTitle}</h3>
+                <p className="text-xs font-bold text-[#f26522]">{t.locations.branchNames[currentLocation.id] || currentLocation.name}</p>
                 <p className="text-xs text-neutral-300 leading-relaxed">
-                  {currentLocation.street}, {currentLocation.postCode} {currentLocation.city}
+                  {t.locations.branchAddresses[currentLocation.id] || `${currentLocation.street}, ${currentLocation.postCode} ${currentLocation.city}`}
                 </p>
               </div>
             </div>
@@ -34,7 +36,7 @@ export default function QuickInfoSection() {
               href="/contact"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-400 hover:text-white transition-colors pt-2 border-t border-white/10"
             >
-              <span>Zobacz wszystkie 6 lokalizacji</span>
+              <span>{t.quickInfo.allLocations}</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#f26522]" />
             </Link>
           </div>
@@ -44,7 +46,7 @@ export default function QuickInfoSection() {
                 <Phone className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-judson font-bold text-2xl text-white">Zadzwoń do nas</h3>
+                <h3 className="font-judson font-bold text-2xl text-white">{t.quickInfo.callTitle}</h3>
                 <a
                   href={`tel:${currentLocation.phone.replace(/\s+/g, "")}`}
                   className="block font-judson font-extrabold text-2xl text-emerald-400 hover:underline tracking-tight"
@@ -52,13 +54,13 @@ export default function QuickInfoSection() {
                   {currentLocation.phone}
                 </a>
                 <p className="text-xs text-neutral-300">
-                  Bezpośrednia infolinia lokalna do zamawiania na wynos i z dostawą.
+                  {t.quickInfo.callDesc}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-bold pt-2 border-t border-white/10">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Infolinia otwarta na zamówienia</span>
+              <span>{t.quickInfo.callOpen}</span>
             </div>
           </div>
           <div className="glass-panel p-6 rounded-2xl border border-white/10 hover:border-[#f26522]/50 transition-all duration-300 flex flex-col justify-between space-y-4 group">
@@ -67,19 +69,19 @@ export default function QuickInfoSection() {
                 <Clock className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-judson font-bold text-2xl text-white">Godziny otwarcia</h3>
+                <h3 className="font-judson font-bold text-2xl text-white">{t.quickInfo.hoursTitle}</h3>
                 <div className="flex items-center justify-between text-xs pt-1">
-                  <span className="text-neutral-300">Dzisiaj:</span>
-                  <span className="font-bold text-white">{currentLocation.hours}</span>
+                  <span className="text-neutral-300">{t.quickInfo.today}</span>
+                  <span className="font-bold text-white">{t.locations.branchHours[currentLocation.id] || t.locations.hoursValue}</span>
                 </div>
                 <p className="text-[11px] text-neutral-400 pt-1">
-                  Pt - Sob: 10:00 - 00:00
+                  {t.quickInfo.hoursWeekend}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-bold pt-2 border-t border-white/10">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Teraz otwarte</span>
+              <span>{t.quickInfo.openNow}</span>
             </div>
           </div>
           <div className="glass-panel p-6 rounded-2xl border border-[#f26522]/40 bg-[#1c1c1c]/90 flex flex-col justify-between space-y-4 group">
@@ -88,9 +90,9 @@ export default function QuickInfoSection() {
                 <Utensils className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-judson font-bold text-2xl text-white">Zamów online</h3>
+                <h3 className="font-judson font-bold text-2xl text-white">{t.nav.orderOnline}</h3>
                 <p className="text-xs text-neutral-300 leading-relaxed">
-                  Szybkie zamawianie bez logowania. Zapłać gotówką, kartą lub BLIKiem.
+                  {t.quickInfo.charcoalDesc}
                 </p>
               </div>
             </div>
@@ -100,7 +102,7 @@ export default function QuickInfoSection() {
                 href={`/menu/${branchSlug}`}
                 className="w-full flame-btn-gradient text-white font-bold text-xs uppercase py-3 rounded-xl flex items-center justify-center gap-2"
               >
-                <span>Zobacz ofertę</span>
+                <span>{t.quickInfo.checkMenu}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

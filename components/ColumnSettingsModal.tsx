@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Settings, X } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ColumnSettingsModalProps {
   isOpen: boolean;
@@ -18,15 +19,18 @@ export default function ColumnSettingsModal({
   columnLabels,
   onToggleColumn,
 }: ColumnSettingsModalProps) {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn font-lato">
       <div className="bg-[#141414] border border-[#f26522]/40 rounded-2xl p-5 max-w-sm w-full shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
           <div className="flex items-center gap-2 text-white font-bold text-sm">
             <Settings className="w-4 h-4 text-[#f26522]" />
-            <span>Widoczne kolumny</span>
+            <span>{isPl ? "Widoczne kolumny" : "Visible columns"}</span>
           </div>
           <button
             type="button"
@@ -59,7 +63,7 @@ export default function ColumnSettingsModal({
           onClick={onClose}
           className="mt-5 w-full py-2 bg-[#f26522] text-white font-bold text-xs rounded-xl hover:bg-[#d85416] transition-colors shadow-lg shadow-[#f26522]/20"
         >
-          Gotowe
+          {isPl ? "Gotowe" : "Done"}
         </button>
       </div>
     </div>

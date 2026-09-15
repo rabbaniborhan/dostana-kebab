@@ -321,7 +321,7 @@ export const REVIEWS: Review[] = [
   {
     id: "r1",
     author: "Iwona S.",
-    location: "Lublin Centrum",
+    location: "Krakowskie Przedmieście",
     rating: 5,
     comment:
       "Zamawianie online jest super szybkie i wygodne! Mięso jest idealnie upieczone, a sos czosnkowy po prostu uzależnia!",
@@ -339,7 +339,7 @@ export const REVIEWS: Review[] = [
   {
     id: "r3",
     author: "Grzegorz M.",
-    location: "ul. Lipowa",
+    location: "Lipowa",
     rating: 5,
     comment:
       "Super miła obsługa, świeże chrupiące sałatki i autentyczny smak mięsa pieczonego na wglu. Szczerze polecam! 10/10",
@@ -348,7 +348,7 @@ export const REVIEWS: Review[] = [
   {
     id: "r4",
     author: "Elena B.",
-    location: "ul. Turystyczna",
+    location: "Turystyczna",
     rating: 5,
     comment:
       "Wrap z falafelem jest niesamowicie chrupki i pełen smaku. Super, że mają porządne wegetariańskie opcje, które smakują wyśmienicie!",

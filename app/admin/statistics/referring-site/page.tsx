@@ -3,19 +3,25 @@
 import React, { useState } from "react";
 import AdminSidebar from "@/components/AdminSidebar";
 import AdminHeader from "@/components/AdminHeader";
+import AdminPageHeader from "@/components/AdminPageHeader";
 import StatsFilterBar from "@/components/StatsFilterBar";
-import { Globe, ExternalLink, ArrowUpRight } from "lucide-react";
+import { Globe, ArrowUpRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocationName } from "@/lib/locationUtils";
 
 import { exportToCSV } from "@/utils/excelExport";
 
 export default function ReferringSitePage() {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [activePreset, setActivePreset] = useState("this month");
+  const [activePreset, setActivePreset] = useState("ten miesiąc");
   const [startDate, setStartDate] = useState("09/01/2026");
   const [endDate, setEndDate] = useState("09/07/2026");
 
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedVenue, setSelectedVenue] = useState("All venues");
+  const [selectedVenue, setSelectedVenue] = useState("Wszystkie lokale");
 
   const referralData = [
     { site: "www.google.com", visits: 20908, pct: "75.8%" },
@@ -68,7 +74,8 @@ export default function ReferringSitePage() {
     "Dostana Kebab Turystyczna": []
   };
 
-  const currentReferralData = VENUE_REFERRALS[selectedVenue] || VENUE_REFERRALS["Wszystkie lokale"];
+  const canonicalVenue = formatLocationName(selectedVenue, true) || "Wszystkie lokale";
+  const currentReferralData = VENUE_REFERRALS[canonicalVenue] || VENUE_REFERRALS["Wszystkie lokale"];
   const totalVisits = currentReferralData.reduce((acc, item) => acc + item.visits, 0);
 
   return (
@@ -87,17 +94,10 @@ export default function ReferringSitePage() {
 
         <main className="p-4 sm:p-6 lg:p-8 space-y-5 flex-1 overflow-y-auto bg-[#0e0e0e] text-neutral-200">
           {/* Header Title */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Witryny odsyłające</h1>
-              <p className="text-xs text-neutral-400 mt-0.5 font-semibold text-[#f26522]">Dostana Kebab</p>
-            </div>
-
-            <button className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141414] hover:bg-[#1a1a1a] border border-white/10 rounded-lg text-xs font-semibold text-neutral-300 transition-colors">
-              <ExternalLink className="w-3.5 h-3.5 text-[#f26522]" />
-              <span>Oceń raport</span>
-            </button>
-          </div>
+          <AdminPageHeader
+            title={isPl ? "Witryny odsyłające" : "Referring Sites"}
+            actionText={isPl ? "Oceń raport" : "Rate report"}
+          />
 
           {/* Reusable Filter Controls Bar */}
           <StatsFilterBar
@@ -111,7 +111,7 @@ export default function ReferringSitePage() {
             onToggleFilters={() => setShowFilters(!showFilters)}
             selectedVenue={selectedVenue}
             onVenueChange={setSelectedVenue}
-            onExportCSV={() => exportToCSV(currentReferralData, "Witryny_Odsylajace_Raport.csv")}
+            onExportCSV={() => exportToCSV(currentReferralData, isPl ? "Witryny_Odsylajace_Raport.csv" : "Referring_Sites_Report.csv")}
           />
 
           {/* Table Card */}
@@ -120,9 +120,12 @@ export default function ReferringSitePage() {
               <div>
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Globe className="w-4 h-4 text-[#f26522]" />
-                  <span>Witryny odsyłające</span>
+                  <span>{isPl ? "Witryny odsyłające" : "Referring Sites"}</span>
                 </h3>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Łączna liczba odwiedzin: <span className="text-white font-bold">{totalVisits.toLocaleString()}</span></p>
+                <p className="text-[11px] text-neutral-400 mt-0.5">
+                  {isPl ? "Łączna liczba odwiedzin" : "Total number of visits"}:{" "}
+                  <span className="text-white font-bold">{totalVisits.toLocaleString()}</span>
+                </p>
               </div>
             </div>
 
@@ -130,8 +133,12 @@ export default function ReferringSitePage() {
               <table className="w-full text-left border-collapse text-[11px] sm:text-xs">
                 <thead>
                   <tr className="bg-[#0e0e0e] border-b border-white/10 text-neutral-400 text-[10px] sm:text-[11px]">
-                    <th className="py-2.5 px-3 sm:px-6 font-bold text-neutral-300 whitespace-nowrap">Witryna</th>
-                    <th className="py-2.5 px-3 sm:px-6 font-bold text-right text-neutral-300 whitespace-nowrap">Liczba odwiedzin</th>
+                    <th className="py-2.5 px-3 sm:px-6 font-bold text-neutral-300 whitespace-nowrap">
+                      {isPl ? "Witryna" : "Website"}
+                    </th>
+                    <th className="py-2.5 px-3 sm:px-6 font-bold text-right text-neutral-300 whitespace-nowrap">
+                      {isPl ? "Liczba odwiedzin" : "Number of visits"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-neutral-200">
@@ -159,11 +166,13 @@ export default function ReferringSitePage() {
             </div>
 
             <div className="p-4 bg-[#0e0e0e]/80 border-t border-white/5 text-xs text-neutral-400 space-y-1">
-              <p className="font-semibold text-neutral-300">Chcesz badać efekty zmiany cen, promocji, reklamy ... ?</p>
+              <p className="font-semibold text-neutral-300">
+                {isPl ? "Chcesz badać efekty zmiany cen, promocji, reklamy ... ?" : "Want to analyze the effects of price changes, promotions, ads... ?"}
+              </p>
               <ul className="list-disc pl-5 text-[11px] text-[#f26522] space-y-0.5">
                 <li>
                   <a href="#" className="hover:underline flex items-center gap-1 font-medium">
-                    <span>Analiza ruchu Dostana Kebab</span>
+                    <span>{isPl ? "Analiza ruchu Dostana Kebab" : "Traffic Analysis Dostana Kebab"}</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </a>
                 </li>

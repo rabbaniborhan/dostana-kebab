@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CustomizedCartItem } from "./ItemCustomizerModal";
 import { X, Trash2, Plus, Minus, Tag, ShoppingBag, ArrowRight, Truck, Gift } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export default function CartDrawer({
   onApplyPromoCode,
   onProceedToCheckout,
 }: CartDrawerProps) {
+  const { t } = useLanguage();
   const [promoInput, setPromoInput] = useState("");
   const [promoError, setPromoError] = useState("");
 
@@ -52,7 +54,7 @@ export default function CartDrawer({
       setPromoError("");
       setPromoInput("");
     } else {
-      setPromoError("Invalid code. Use DOSTANA5, STAMP5 or FREEDEL150");
+      setPromoError(t.cart.invalidCoupon);
     }
   };
 
@@ -61,7 +63,7 @@ export default function CartDrawer({
       <div className="absolute inset-0" onClick={onClose} />
 
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-neutral-950 border-l border-neutral-800 shadow-2xl flex flex-col justify-between">
+        <div className="w-screen max-w-md bg-neutral-950 border-l border-neutral-800 shadow-2xl flex flex-col justify-between font-lato">
           <div className="p-6 border-b border-neutral-800 flex items-center justify-between bg-neutral-900/80">
             <div className="flex items-center gap-3">
               <div className="relative">
@@ -70,7 +72,7 @@ export default function CartDrawer({
                   {cartItems.length}
                 </span>
               </div>
-              <h2 className="text-xl font-black text-white">Twój koszyk zamówień</h2>
+              <h2 className="text-xl font-black text-white font-judson">{t.cart.drawerTitle}</h2>
             </div>
             <button
               onClick={onClose}
@@ -86,8 +88,8 @@ export default function CartDrawer({
                 <Truck className="w-4 h-4 text-orange-500" />
                 <span>
                   {amountNeededForFreeDelivery === 0
-                    ? "🎉 Zakwalifikowałeś się na DARMOWĄ dostawę!"
-                    : `Dodaj jeszcze ${amountNeededForFreeDelivery.toFixed(2)} zł, aby otrzymać DARMOWĄ dostawę`}
+                    ? t.cart.freeDeliveryQualified
+                    : `${t.cart.addMoreForFreeDeliveryPrefix}${amountNeededForFreeDelivery.toFixed(2)}${t.cart.addMoreForFreeDeliverySuffix}`}
                 </span>
               </span>
               <span className="text-amber-400 font-mono">
@@ -110,15 +112,15 @@ export default function CartDrawer({
                 <div className="w-16 h-16 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center mx-auto text-3xl">
                   🌯
                 </div>
-                <h3 className="text-lg font-extrabold text-white">Twój koszyk jest pusty</h3>
+                <h3 className="text-lg font-extrabold text-white">{t.cart.emptyCartTitle}</h3>
                 <p className="text-xs text-neutral-400 max-w-xs mx-auto">
-                  Wygląda na to, że nie dodałeś jeszcze żadnego pysznego kebaba Dostana. Zobacz nasze menu!
+                  {t.cart.emptyCartDesc}
                 </p>
                 <button
                   onClick={onClose}
                   className="flame-btn-gradient text-white text-xs font-extrabold px-6 py-3 rounded-full inline-block shadow-lg"
                 >
-                  PRZEGLĄDAJ MENU
+                  {t.cart.browseMenuBtn}
                 </button>
               </div>
             ) : (
@@ -142,7 +144,7 @@ export default function CartDrawer({
                           {cartItem.selectedSize.name} • {cartItem.selectedMeat}
                         </div>
                         <div className="text-[11px] text-neutral-400">
-                          Sos: {cartItem.selectedSauce}
+                          {t.cart.saucePrefix}{cartItem.selectedSauce}
                         </div>
                         {cartItem.selectedExtras.length > 0 && (
                           <div className="text-[10px] text-amber-300">
@@ -168,7 +170,7 @@ export default function CartDrawer({
                         }
                         className="w-6 h-6 rounded-full bg-neutral-800 text-white flex items-center justify-center text-xs"
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-3.5 h-3.5" />
                       </button>
                       <span className="text-xs font-extrabold text-white w-4 text-center">
                         {cartItem.quantity}
@@ -179,12 +181,12 @@ export default function CartDrawer({
                         }
                         className="w-6 h-6 rounded-full bg-orange-600 text-white flex items-center justify-center text-xs"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
                     <span className="font-black text-amber-400 text-sm">
-                      {cartItem.totalPrice.toFixed(2)} zł
+                      {cartItem.totalPrice.toFixed(2)} PLN
                     </span>
                   </div>
                 </div>
@@ -202,7 +204,7 @@ export default function CartDrawer({
                       type="text"
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
-                      placeholder="Kod kuponu (np. DOSTANA5)"
+                      placeholder={t.cart.couponPlaceholder}
                       className="w-full bg-neutral-950 border border-neutral-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white uppercase placeholder-neutral-500 focus:outline-none focus:border-orange-500"
                     />
                   </div>
@@ -210,12 +212,12 @@ export default function CartDrawer({
                     type="submit"
                     className="bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold px-4 py-2 rounded-xl"
                   >
-                    Zastosuj
+                    {t.cart.applyCouponBtn}
                   </button>
                 </div>
                 {appliedPromoCode && (
                   <div className="text-[11px] text-emerald-400 font-bold flex items-center gap-1">
-                    <Gift className="w-3.5 h-3.5" /> Kupon &quot;{appliedPromoCode}&quot; aktywny!
+                    <Gift className="w-3.5 h-3.5" /> {t.cart.couponActivePrefix}{appliedPromoCode}{t.cart.couponActiveSuffix}
                   </div>
                 )}
                 {promoError && (
@@ -227,24 +229,24 @@ export default function CartDrawer({
 
               <div className="space-y-1.5 text-xs text-neutral-400 pt-2 border-t border-neutral-800">
                 <div className="flex justify-between">
-                  <span>Suma częściowa:</span>
-                  <span className="text-white font-bold">{subtotal.toFixed(2)} zł</span>
+                  <span>{t.cart.subtotal}</span>
+                  <span className="text-white font-bold">{subtotal.toFixed(2)} PLN</span>
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-emerald-400 font-bold">
-                    <span>Rabat:</span>
-                    <span>-{discountAmount.toFixed(2)} zł</span>
+                    <span>{t.cart.discount}</span>
+                    <span>-{discountAmount.toFixed(2)} PLN</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span>Koszt dostawy:</span>
+                  <span>{t.cart.deliveryFee}</span>
                   <span className="text-white font-bold">
-                    {deliveryFee === 0 ? "DARMOWA" : `${deliveryFee.toFixed(2)} zł`}
+                    {deliveryFee === 0 ? t.cart.free : `${deliveryFee.toFixed(2)} PLN`}
                   </span>
                 </div>
                 <div className="flex justify-between text-base font-black text-white pt-2 border-t border-neutral-800">
-                  <span>Razem do zapłaty:</span>
-                  <span className="text-amber-400">{finalTotal.toFixed(2)} zł</span>
+                  <span>{t.cart.total}</span>
+                  <span className="text-amber-400">{finalTotal.toFixed(2)} PLN</span>
                 </div>
               </div>
 
@@ -255,7 +257,7 @@ export default function CartDrawer({
                 }}
                 className="w-full flame-btn-gradient text-white font-black text-sm py-4 rounded-2xl flex items-center justify-center gap-2 shadow-xl"
               >
-                <span>PRZEJDŹ DO PODSUMOWANIA</span>
+                <span>{t.cart.proceedToCheckout}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

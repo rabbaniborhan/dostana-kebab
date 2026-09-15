@@ -4,11 +4,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/context/LanguageContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { ShoppingBag, Menu as MenuIcon, X } from "lucide-react";
 
 export default function Navbar() {
   const pathname = usePathname();
   const { currentLocation, cartItems } = useCart();
+  const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -25,13 +28,13 @@ export default function Navbar() {
   const branchSlug = currentLocation?.id || "dostana-kebab-lipowa";
 
   const navLinks = [
-    { href: "/", label: "Start" },
-    { href: "/menu", label: "Menu" },
-    { href: "/opinions", label: "Opinie" },
-    { href: "/reservations", label: "Rezerwacje" },
-    { href: "/delivery", label: "Dostawa" },
-    { href: "/gallery", label: "Galeria" },
-    { href: "/contact", label: "Kontakt" },
+    { href: "/", label: t.nav.home },
+    { href: "/menu", label: t.nav.menu },
+    { href: "/opinions", label: t.nav.reviews },
+    { href: "/reservations", label: t.nav.reservations },
+    { href: "/delivery", label: t.nav.delivery },
+    { href: "/gallery", label: t.nav.gallery },
+    { href: "/contact", label: t.nav.contact },
   ];
 
   return (
@@ -74,12 +77,14 @@ export default function Navbar() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-2.5 font-lato">
+        <div className="flex items-center gap-2 sm:gap-3 font-lato">
+          <LanguageSwitcher />
+
           <Link
             href={`/menu/${branchSlug}`}
             className="hidden lg:flex relative bg-transparent border border-[#f26522] hover:bg-[#f26522]/10 text-white font-bold text-xs uppercase px-5 py-2.5 rounded-xl items-center gap-1.5 transition-all shrink-0"
           >
-            <span>Zamów online</span>
+            <span>{t.nav.orderOnline}</span>
             {cartCount > 0 && (
               <span className="bg-[#f26522] text-white font-black text-xs w-4.5 h-4.5 rounded-full flex items-center justify-center ml-0.5">
                 {cartCount}
@@ -88,14 +93,14 @@ export default function Navbar() {
           </Link>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded bg-[#1c1c1c] border border-neutral-800 text-neutral-300 hover:text-white"
+            className="lg:hidden p-2 rounded-xl bg-[#1c1c1c] border border-neutral-800 text-neutral-300 hover:text-white transition-colors"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
           </button>
         </div>
       </div>
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#161616] border-b border-neutral-800 px-6 py-5 space-y-3 font-lato animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden bg-[#161616] border-b border-neutral-800 px-6 py-5 space-y-4 font-lato animate-in slide-in-from-top duration-200">
           <nav className="flex flex-col gap-2.5 text-sm font-medium text-neutral-200">
             {navLinks.map((link) => (
               <Link
@@ -113,12 +118,17 @@ export default function Navbar() {
             ))}
           </nav>
 
+          <div className="pt-2 border-t border-neutral-800 flex items-center justify-between">
+            <span className="text-xs text-neutral-400 font-medium">Język / Language</span>
+            <LanguageSwitcher />
+          </div>
+
           <Link
             href={`/menu/${branchSlug}`}
             onClick={() => setMobileMenuOpen(false)}
             className="w-full bg-transparent border border-[#f26522] hover:bg-[#f26522]/10 text-white font-bold text-xs uppercase py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all"
           >
-            <span>Zamów online</span>
+            <span>{t.nav.orderOnline}</span>
             {cartCount > 0 && (
               <span className="bg-[#f26522] text-white font-black text-xs w-4.5 h-4.5 rounded-full flex items-center justify-center ml-0.5">
                 {cartCount}

@@ -13,6 +13,7 @@ import TotalSalesSummaryTable from "@/components/statistics/TotalSalesSummaryTab
 import { ShoppingBag, Wallet, CreditCard } from "lucide-react";
 import { exportMultipleCSVs } from "@/utils/excelExport";
 
+import { useLanguage } from "@/context/LanguageContext";
 import { 
   TOTAL_SALES_VENUE_DATASET, 
   TOTAL_SALES_COMBO_CHART, 
@@ -20,15 +21,20 @@ import {
 } from "@/lib/statsData";
 
 export default function TotalSalesPage() {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activePreset, setActivePreset] = useState("ten miesiąc");
   const [startDate, setStartDate] = useState("09/01/2026");
   const [endDate, setEndDate] = useState("09/04/2026");
 
-  const [selectedCompareMode, setSelectedCompareMode] = useState("Porównaj z ubiegłym rokiem");
+  const [selectedCompareMode, setSelectedCompareMode] = useState(
+    isPl ? "Porównaj z ubiegłym rokiem" : "Compare with previous year"
+  );
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedVenue, setSelectedVenue] = useState("Wszystkie lokale");
-  const [selectedSalesChannel, setSelectedSalesChannel] = useState("Wszystkie kanały");
+  const [selectedVenue, setSelectedVenue] = useState(isPl ? "Wszystkie lokale" : "All venues");
+  const [selectedSalesChannel, setSelectedSalesChannel] = useState(isPl ? "Wszystkie kanały" : "All channels");
   const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
 
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
@@ -44,18 +50,31 @@ export default function TotalSalesPage() {
     avgOrderValue: true,
   });
 
-  const columnLabels: Record<string, string> = {
-    salesChannel: "Kanał sprzedaży",
-    ordersCompleted: "Zamówienia zrealizowane",
-    shareOfOrders: "Udział w zamówieniach",
-    cash: "Gotówka",
-    card: "Karta",
-    transfer: "Przelew",
-    onlinePayment: "Płatność online",
-    revenue: "Przychód (zł)",
-    revenueShare: "Udział w przychodzie",
-    avgOrderValue: "Średnia wartość zamówienia",
-  };
+  const columnLabels: Record<string, string> = isPl
+    ? {
+        salesChannel: "Kanał sprzedaży",
+        ordersCompleted: "Zamówienia zrealizowane",
+        shareOfOrders: "Udział w zamówieniach",
+        cash: "Gotówka",
+        card: "Karta",
+        transfer: "Przelew",
+        onlinePayment: "Płatność online",
+        revenue: "Przychód (zł)",
+        revenueShare: "Udział w przychodzie",
+        avgOrderValue: "Średnia wartość zamówienia",
+      }
+    : {
+        salesChannel: "Sales channel",
+        ordersCompleted: "Completed orders",
+        shareOfOrders: "Share of orders",
+        cash: "Cash",
+        card: "Card",
+        transfer: "Bank transfer",
+        onlinePayment: "Online payment",
+        revenue: "Revenue (PLN)",
+        revenueShare: "Revenue share",
+        avgOrderValue: "Average order value",
+      };
 
   const handleToggleColumn = (key: string) => {
     setVisibleColumns((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -82,9 +101,13 @@ export default function TotalSalesPage() {
         <main className="p-6 sm:p-8 space-y-6 flex-1 overflow-y-auto bg-[#0e0e0e] text-neutral-200">
           {/* Reusable Admin Header */}
           <AdminPageHeader
-            title="Sprzedaż całkowita"
-            subtitle={`Okresy porównania: 4 dni (${startDate} - ${endDate}) do 4 dni w ubiegłym roku`}
-            actionText="Oceń raport"
+            title={isPl ? "Sprzedaż całkowita" : "Total Sales"}
+            subtitle={
+              isPl
+                ? `Okresy porównania: 4 dni (${startDate} - ${endDate}) do 4 dni w ubiegłym roku`
+                : `Comparison period: 4 days (${startDate} - ${endDate}) vs 4 days last year`
+            }
+            actionText={isPl ? "Oceń raport" : "Rate report"}
           />
 
           {/* Reusable Stats Filter Bar */}
@@ -115,21 +138,21 @@ export default function TotalSalesPage() {
           {/* Stat Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <StatCard
-              title="Zamówienia zrealizowane"
+              title={isPl ? "Zamówienia zrealizowane" : "Completed orders"}
               value={currentDataset.orders}
               changePct={currentDataset.ordersChange}
               isPositive={true}
               icon={<ShoppingBag className="w-4.5 h-4.5" />}
             />
             <StatCard
-              title="Przychód (zł)"
+              title={isPl ? "Przychód (zł)" : "Revenue (PLN)"}
               value={currentDataset.revenue}
               changePct={currentDataset.revenueChange}
               isPositive={true}
               icon={<Wallet className="w-4.5 h-4.5" />}
             />
             <StatCard
-              title="Średnia wartość zamówienia (zł)"
+              title={isPl ? "Średnia wartość zamówienia (zł)" : "Average order value (PLN)"}
               value={currentDataset.avgOrder}
               changePct={currentDataset.avgOrderChange}
               isPositive={true}
@@ -146,22 +169,22 @@ export default function TotalSalesPage() {
           {/* Donut Chart Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <DonutChartCard
-              title="Udział w przychodzie"
+              title={isPl ? "Udział w przychodzie" : "Revenue share"}
               centerText={`${currentDataset.webPct.toFixed(1)}%`}
-              centerSubtext="Strona WWW"
+              centerSubtext={isPl ? "Strona WWW" : "Website"}
               segments={[
-                { label: "Strona WWW", percentage: currentDataset.webPct, color: "#f26522" },
-                { label: "Zamówienie głosowe", percentage: currentDataset.voicePct, color: "#fbbf24" },
+                { label: isPl ? "Strona WWW" : "Website", percentage: currentDataset.webPct, color: "#f26522" },
+                { label: isPl ? "Zamówienie głosowe" : "Voice order", percentage: currentDataset.voicePct, color: "#fbbf24" },
               ]}
             />
 
             <DonutChartCard
-              title="Udział w liczbie zamówień"
+              title={isPl ? "Udział w liczbie zamówień" : "Share of order volume"}
               centerText={`${currentDataset.webPct.toFixed(1)}%`}
-              centerSubtext="Strona WWW"
+              centerSubtext={isPl ? "Strona WWW" : "Website"}
               segments={[
-                { label: "Strona WWW", percentage: currentDataset.webPct, color: "#f26522" },
-                { label: "Zamówienie głosowe", percentage: currentDataset.voicePct, color: "#fbbf24" },
+                { label: isPl ? "Strona WWW" : "Website", percentage: currentDataset.webPct, color: "#f26522" },
+                { label: isPl ? "Zamówienie głosowe" : "Voice order", percentage: currentDataset.voicePct, color: "#fbbf24" },
               ]}
             />
           </div>

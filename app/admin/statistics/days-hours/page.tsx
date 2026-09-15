@@ -8,12 +8,17 @@ import StatsFilterBar from "@/components/StatsFilterBar";
 import ColumnSettingsModal from "@/components/ColumnSettingsModal";
 import StatCard from "@/components/StatCard";
 import { CalendarDays, Clock, TrendingUp, DollarSign, Settings, Download } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocationName, getTranslatedDayName, getTranslatedShortDayName } from "@/lib/locationUtils";
 
 import { exportToXLSX, exportMultipleCSVs } from "@/utils/excelExport";
 
 import { DAYS_HOURS_VENUE_DATASET } from "@/lib/statsData";
 
 export default function DaysHoursPage() {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activePreset, setActivePreset] = useState("ten miesiąc");
   const [startDate, setStartDate] = useState("09/01/2026");
@@ -37,19 +42,20 @@ export default function DaysHoursPage() {
   });
 
   const columnLabels: Record<string, string> = {
-    dayOrTime: "Dzień / Przedział godzinowy",
-    ordersCompleted: "Zamówienia zrealizowane",
-    shareOfOrders: "Udział w zamówieniach (%)",
-    revenue: "Przychód (zł)",
-    revenueSharePct: "Udział w przychodzie (%)",
-    avgOrderValue: "Średnia wartość zamówienia (zł)",
+    dayOrTime: isPl ? "Dzień / Przedział godzinowy" : "Day / Time interval",
+    ordersCompleted: isPl ? "Zamówienia zrealizowane" : "Completed orders",
+    shareOfOrders: isPl ? "Udział w zamówieniach (%)" : "Share of orders (%)",
+    revenue: isPl ? "Przychód (zł)" : "Revenue (PLN)",
+    revenueSharePct: isPl ? "Udział w przychodzie (%)" : "Revenue share (%)",
+    avgOrderValue: isPl ? "Średnia wartość zamówienia (zł)" : "Average order value (PLN)",
   };
 
   const handleToggleColumn = (key: string) => {
     setVisibleColumns((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const currentDataset = DAYS_HOURS_VENUE_DATASET[selectedVenue] || DAYS_HOURS_VENUE_DATASET["Wszystkie lokale"];
+  const canonicalVenue = formatLocationName(selectedVenue, true) || "Wszystkie lokale";
+  const currentDataset = DAYS_HOURS_VENUE_DATASET[canonicalVenue] || DAYS_HOURS_VENUE_DATASET["Wszystkie lokale"];
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-white flex font-lato">
@@ -67,8 +73,8 @@ export default function DaysHoursPage() {
 
         <main className="p-4 sm:p-6 lg:p-8 space-y-5 flex-1 overflow-y-auto bg-[#0e0e0e] text-neutral-200">
           <AdminPageHeader
-            title="W dniach i godzinach"
-            actionText="Oceń raport"
+            title={isPl ? "W dniach i godzinach" : "Days and Hours"}
+            actionText={isPl ? "Oceń raport" : "Rate report"}
           />
 
           <StatsFilterBar
@@ -88,8 +94,8 @@ export default function DaysHoursPage() {
             onSalesChannelChange={setSelectedSalesChannel}
             onExportCSV={() =>
               exportMultipleCSVs([
-                { filename: "Podsumowanie_Sprzedazy_Wg_Dni.csv", data: currentDataset.dayRows },
-                { filename: "Podsumowanie_Sprzedazy_Wg_Godzin.csv", data: currentDataset.hourRows },
+                { filename: isPl ? "Podsumowanie_Sprzedazy_Wg_Dni.csv" : "Sales_Summary_By_Day.csv", data: currentDataset.dayRows },
+                { filename: isPl ? "Podsumowanie_Sprzedazy_Wg_Godzin.csv" : "Sales_Summary_By_Hour.csv", data: currentDataset.hourRows },
               ])
             }
           />
@@ -97,30 +103,37 @@ export default function DaysHoursPage() {
           {/* KPI Summary Stat Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
-              title="Dzień szczytu"
-              value={currentDataset.peakDay}
-              subValue={currentDataset.peakDayPct}
+              title={isPl ? "Dzień szczytu" : "Peak Day"}
+              value={getTranslatedDayName(currentDataset.peakDay, isPl)}
+              subValue={isPl ? currentDataset.peakDayPct : currentDataset.peakDayPct.replace("przychodu tygodniowego", "of weekly revenue")}
               icon={<CalendarDays className="w-4.5 h-4.5 text-[#f26522]" />}
               accentColor="#f26522"
             />
             <StatCard
-              title="Godziny szczytu"
-              value={currentDataset.peakHour}
-              subValue={currentDataset.peakHourOrders}
+              title={isPl ? "Godziny szczytu" : "Peak Hours"}
+              value={currentDataset.peakHour === "Brak danych" && !isPl ? "No data" : currentDataset.peakHour}
+              subValue={
+                isPl
+                  ? currentDataset.peakHourOrders
+                  : currentDataset.peakHourOrders
+                      .replace("zrealizowanych zamówień", "completed orders")
+                      .replace("zrealizowane zamówienia", "completed orders")
+                      .replace("zrealizowane zamówienie", "completed order")
+              }
               icon={<Clock className="w-4.5 h-4.5 text-amber-400" />}
               accentColor="#fbbf24"
             />
             <StatCard
-              title="Łączny przychód w okresie"
-              value={`${currentDataset.totalRev.toFixed(2)} PLN`}
+              title={isPl ? "Łączny przychód w okresie" : "Total revenue in period"}
+              value={isPl ? `${currentDataset.totalRev.toFixed(2).replace(".", ",")} zł` : `${currentDataset.totalRev.toFixed(2)} PLN`}
               changePct="16.40"
               isPositive={true}
               icon={<DollarSign className="w-4.5 h-4.5 text-emerald-400" />}
               accentColor="#34d399"
             />
             <StatCard
-              title="Średni przychód na zmianę"
-              value={currentDataset.avgShiftRev}
+              title={isPl ? "Średni przychód na zmianę" : "Average revenue per shift"}
+              value={isPl ? currentDataset.avgShiftRev.replace("PLN", "zł").replace(".", ",") : currentDataset.avgShiftRev}
               changePct="4.10"
               isPositive={true}
               icon={<TrendingUp className="w-4.5 h-4.5 text-sky-400" />}
@@ -131,29 +144,31 @@ export default function DaysHoursPage() {
           {/* Top Card: Revenue and number of orders Heatmap Grid */}
           <div className="bg-[#141414] border border-white/10 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-bold text-white tracking-wide">Przychód i liczba zamówień</h3>
+              <h3 className="text-sm font-bold text-white tracking-wide">
+                {isPl ? "Przychód i liczba zamówień" : "Revenue and Number of Orders"}
+              </h3>
               <button
                 type="button"
                 onClick={() =>
                   exportToXLSX(
                     heatmapMode === "Income"
                       ? [
-                          { day: "Pn", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "0,00", "19:00": "0,00", "20:00": "0,00", "21:00": "0,00" },
-                          { day: "Wt", "10:00": "47,00", "11:00": "213,40", "13:00": "0,00", "15:00": "25,00", "16:00": "0,00", "17:00": "0,00", "18:00": "0,00", "19:00": "44,00", "20:00": "29,00", "21:00": "48,00" },
-                          { day: "Śr", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "55,00", "16:00": "23,00", "17:00": "196,90", "18:00": "0,00", "19:00": "39,00", "20:00": "0,00", "21:00": "0,00" },
-                          { day: "Czw", "10:00": "0,00", "11:00": "43,00", "13:00": "0,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "118,90", "19:00": "64,00", "20:00": "0,00", "21:00": "0,00" },
-                          { day: "Pt", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "38,00", "19:00": "0,00", "20:00": "0,00", "21:00": "0,00" },
-                          { day: "Sb", "10:00": "0,00", "11:00": "0,00", "13:00": "46,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "56,00", "19:00": "0,00", "20:00": "0,00", "21:00": "0,00" },
-                          { day: "Nd", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "265,90", "16:00": "0,00", "17:00": "0,00", "18:00": "0,00", "19:00": "0,00", "20:00": "0,00", "21:00": "103,00" },
+                          { day: isPl ? "Pn" : "Mon", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "0,00", "19:00": "0,00", "20:00": "0,00", "21:00": "0,00" },
+                          { day: isPl ? "Wt" : "Tue", "10:00": "47,00", "11:00": "213,40", "13:00": "0,00", "15:00": "25,00", "16:00": "0,00", "17:00": "0,00", "18:00": "0,00", "19:00": "44,00", "20:00": "29,00", "21:00": "48,00" },
+                          { day: isPl ? "Śr" : "Wed", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "55,00", "16:00": "23,00", "17:00": "196,90", "18:00": "0,00", "19:00": "39,00", "20:00": "0,00", "21:00": "0,00" },
+                          { day: isPl ? "Czw" : "Thu", "10:00": "0,00", "11:00": "43,00", "13:00": "0,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "118,90", "19:00": "64,00", "20:00": "0,00", "21:00": "0,00" },
+                          { day: isPl ? "Pt" : "Fri", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "38,00", "19:00": "0,00", "20:00": "0,00", "21:00": "0,00" },
+                          { day: isPl ? "Sb" : "Sat", "10:00": "0,00", "11:00": "0,00", "13:00": "46,00", "15:00": "0,00", "16:00": "0,00", "17:00": "0,00", "18:00": "56,00", "19:00": "0,00", "20:00": "0,00", "21:00": "0,00" },
+                          { day: isPl ? "Nd" : "Sun", "10:00": "0,00", "11:00": "0,00", "13:00": "0,00", "15:00": "265,90", "16:00": "0,00", "17:00": "0,00", "18:00": "0,00", "19:00": "0,00", "20:00": "0,00", "21:00": "103,00" },
                         ]
                       : [
-                          { day: "Pn", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 0, "19:00": 0, "20:00": 0, "21:00": 0 },
-                          { day: "Wt", "10:00": 1, "11:00": 1, "13:00": 0, "15:00": 1, "16:00": 0, "17:00": 0, "18:00": 0, "19:00": 1, "20:00": 1, "21:00": 1 },
-                          { day: "Śr", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 1, "16:00": 1, "17:00": 2, "18:00": 0, "19:00": 1, "20:00": 0, "21:00": 0 },
-                          { day: "Czw", "10:00": 0, "11:00": 1, "13:00": 0, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 2, "19:00": 1, "20:00": 0, "21:00": 0 },
-                          { day: "Pt", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 1, "19:00": 0, "20:00": 0, "21:00": 0 },
-                          { day: "Sb", "10:00": 0, "11:00": 0, "13:00": 1, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 1, "19:00": 0, "20:00": 0, "21:00": 0 },
-                          { day: "Nd", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 3, "16:00": 0, "17:00": 0, "18:00": 0, "19:00": 0, "20:00": 0, "21:00": 2 },
+                          { day: isPl ? "Pn" : "Mon", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 0, "19:00": 0, "20:00": 0, "21:00": 0 },
+                          { day: isPl ? "Wt" : "Tue", "10:00": 1, "11:00": 1, "13:00": 0, "15:00": 1, "16:00": 0, "17:00": 0, "18:00": 0, "19:00": 1, "20:00": 1, "21:00": 1 },
+                          { day: isPl ? "Śr" : "Wed", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 1, "16:00": 1, "17:00": 2, "18:00": 0, "19:00": 1, "20:00": 0, "21:00": 0 },
+                          { day: isPl ? "Czw" : "Thu", "10:00": 0, "11:00": 1, "13:00": 0, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 2, "19:00": 1, "20:00": 0, "21:00": 0 },
+                          { day: isPl ? "Pt" : "Fri", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 1, "19:00": 0, "20:00": 0, "21:00": 0 },
+                          { day: isPl ? "Sb" : "Sat", "10:00": 0, "11:00": 0, "13:00": 1, "15:00": 0, "16:00": 0, "17:00": 0, "18:00": 1, "19:00": 0, "20:00": 0, "21:00": 0 },
+                          { day: isPl ? "Nd" : "Sun", "10:00": 0, "11:00": 0, "13:00": 0, "15:00": 3, "16:00": 0, "17:00": 0, "18:00": 0, "19:00": 0, "20:00": 0, "21:00": 2 },
                         ],
                     `Heatmap_${heatmapMode}.xlsx`,
                     `Heatmap ${heatmapMode}`
@@ -162,7 +177,7 @@ export default function DaysHoursPage() {
                 className="px-3 py-1.5 rounded-xl bg-[#0e0e0e] border border-white/10 hover:border-[#f26522]/50 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
               >
                 <Download className="w-3.5 h-3.5 text-[#f26522]" />
-                <span>Pobierz</span>
+                <span>{isPl ? "Pobierz" : "Download"}</span>
               </button>
             </div>
 
@@ -177,7 +192,7 @@ export default function DaysHoursPage() {
                     : "text-neutral-400 hover:text-white"
                 }`}
               >
-                Przychód
+                {isPl ? "Przychód" : "Revenue"}
               </button>
               <button
                 type="button"
@@ -188,7 +203,7 @@ export default function DaysHoursPage() {
                     : "text-neutral-400 hover:text-white"
                 }`}
               >
-                Zamówienia
+                {isPl ? "Zamówienia" : "Orders"}
               </button>
             </div>
 
@@ -233,7 +248,9 @@ export default function DaysHoursPage() {
                         ]
                     ).map((row, rIdx) => (
                       <tr key={rIdx}>
-                        <td className="text-left font-semibold text-neutral-400 text-[11px] pr-2">{row.day}</td>
+                        <td className="text-left font-semibold text-neutral-400 text-[11px] pr-2">
+                          {getTranslatedShortDayName(row.day, isPl)}
+                        </td>
                         {row.values.map((val, cIdx) => {
                           const num = parseFloat(val.replace(",", "."));
                           let bgStyle = "bg-[#181818] text-neutral-500 border border-white/5";
@@ -267,7 +284,9 @@ export default function DaysHoursPage() {
           {/* Bottom Card: Hours and days of the week Bar/Line Chart */}
           <div className="bg-[#141414] border border-white/10 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white tracking-wide">Hours and days of the week</h3>
+              <h3 className="text-sm font-bold text-white tracking-wide">
+                {isPl ? "Godziny i dni tygodnia" : "Hours and Days of the Week"}
+              </h3>
             </div>
 
             {/* Sub-tab selector: Hours vs Days of the week */}
@@ -281,7 +300,7 @@ export default function DaysHoursPage() {
                     : "text-neutral-400 hover:text-white"
                 }`}
               >
-                Hours
+                {isPl ? "Godziny" : "Hours"}
               </button>
               <button
                 type="button"
@@ -292,7 +311,7 @@ export default function DaysHoursPage() {
                     : "text-neutral-400 hover:text-white"
                 }`}
               >
-                Days of the week
+                {isPl ? "Dni tygodnia" : "Days of the week"}
               </button>
             </div>
 
@@ -303,12 +322,12 @@ export default function DaysHoursPage() {
                   <div className="relative h-64 flex items-end justify-between gap-3 px-16 sm:px-20 pt-6 border-b border-white/10">
                     {/* Left Y-axis label */}
                     <span className="absolute left-1 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] text-neutral-400 font-medium tracking-wider">
-                      Przychód (zł)
+                      {isPl ? "Przychód (zł)" : "Revenue (PLN)"}
                     </span>
 
                     {/* Right Y-axis label */}
                     <span className="absolute right-1 top-1/2 -translate-y-1/2 rotate-90 text-[10px] text-neutral-400 font-medium tracking-wider">
-                      Zamówienia
+                      {isPl ? "Zamówienia" : "Orders"}
                     </span>
 
                     {/* Y-axis left markers (Przychód) */}
@@ -431,7 +450,7 @@ export default function DaysHoursPage() {
                           className="w-full bg-gradient-to-t from-[#d9531e] to-[#f26522] rounded-t-sm group-hover:brightness-125 transition-all relative cursor-pointer"
                         >
                           <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-[#1a1a1a] text-white text-[10px] py-1 px-2 rounded-lg border border-[#f26522]/40 shadow-xl whitespace-nowrap pointer-events-none transition-opacity font-bold">
-                            {col.val} PLN ({col.orders} orders)
+                            {col.val} PLN ({col.orders} {isPl ? "zamówień" : "orders"})
                           </div>
                         </div>
                       </div>
@@ -444,7 +463,9 @@ export default function DaysHoursPage() {
                       ? ["10:00", "11:00", "13:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
                       : ["Wt", "Śr", "Czw", "Pt", "Sb", "Nd"]
                     ).map((t) => (
-                      <span key={t} className="w-8 text-center">{t}</span>
+                      <span key={t} className="w-8 text-center">
+                        {chartMode === "Days of the week" ? getTranslatedShortDayName(t, isPl) : t}
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -454,11 +475,11 @@ export default function DaysHoursPage() {
               <div className="flex items-center justify-center gap-6 pt-3 text-xs">
                 <div className="flex items-center gap-2">
                   <div className="w-3.5 h-3.5 rounded-full border-2 border-[#f97316] bg-transparent" />
-                  <span className="text-neutral-300 font-medium">Zamówienia</span>
+                  <span className="text-neutral-300 font-medium">{isPl ? "Zamówienia" : "Orders"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-3.5 h-3.5 rounded-sm bg-gradient-to-r from-[#d9531e] to-[#f26522]" />
-                  <span className="text-neutral-300 font-medium">Przychód</span>
+                  <span className="text-neutral-300 font-medium">{isPl ? "Przychód" : "Revenue"}</span>
                 </div>
               </div>
             </div>
@@ -467,7 +488,9 @@ export default function DaysHoursPage() {
           {/* Section 3: Sales summary by day of the week Table */}
           <div className="bg-[#141414] border border-white/10 rounded-2xl relative shadow-xl overflow-hidden mt-6">
             <div className="p-4 border-b border-white/10 flex items-center justify-between bg-[#141414]">
-              <h3 className="text-sm font-bold text-white tracking-wide">Podsumowanie sprzedaży wg dni tygodnia</h3>
+              <h3 className="text-sm font-bold text-white tracking-wide">
+                {isPl ? "Podsumowanie sprzedaży wg dni tygodnia" : "Sales Summary by Day of the Week"}
+              </h3>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -475,13 +498,13 @@ export default function DaysHoursPage() {
                   className="px-3 py-1.5 rounded-xl bg-[#0e0e0e] border border-white/10 hover:border-[#f26522]/50 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
                 >
                   <Download className="w-3.5 h-3.5 text-[#f26522]" />
-                  <span>Pobierz</span>
+                  <span>{isPl ? "Pobierz" : "Download"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsColumnSettingsOpen(true)}
                   className="px-3 py-1.5 rounded-xl bg-[#0e0e0e] border border-white/10 hover:border-[#f26522]/50 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
-                  title="Ustawienia kolumn"
+                  title={isPl ? "Ustawienia kolumn" : "Column settings"}
                 >
                   <Settings className="w-3.5 h-3.5 text-[#f26522]" />
                 </button>
@@ -492,40 +515,80 @@ export default function DaysHoursPage() {
               <table className="w-full text-left border-collapse text-[11px] sm:text-xs">
                 <thead className="sticky top-0 z-10 bg-[#0e0e0e]">
                   <tr className="bg-[#0e0e0e] border-b border-white/10 text-neutral-400 text-[10px] sm:text-[11px]">
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 whitespace-nowrap">Dzień ↑</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Zamówienia zrealizowane ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Średnia liczba zamówień ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Udział w liczbie zamówień ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Przychód (zł) ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Średni przychód (zł) ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Udział w przychodzie ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Średnia wartość zamówienia (zł) ↑↓</th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 whitespace-nowrap">
+                      {isPl ? "Dzień ↑" : "Day ↑"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Zamówienia zrealizowane ↑↓" : "Completed orders ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Średnia liczba zamówień ↑↓" : "Average orders ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Udział w liczbie zamówień ↑↓" : "Share of orders ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Przychód (zł) ↑↓" : "Revenue (PLN) ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Średni przychód (zł) ↑↓" : "Average revenue (PLN) ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Udział w przychodzie ↑↓" : "Revenue share ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Średnia wartość zamówienia (zł) ↑↓" : "Average order value (PLN) ↑↓"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-neutral-300 font-sans">
                   {/* Total Row */}
                   <tr className="bg-white/5 font-bold text-white border-b border-white/10 sticky top-[37px] z-10">
-                    <td className="py-2.5 px-2.5 sm:px-4 text-white font-bold bg-[#141414] whitespace-nowrap">Wszystkie dni</td>
-                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">23</td>
-                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">2.9</td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-white font-bold bg-[#141414] whitespace-nowrap">
+                      {isPl ? "Wszystkie dni" : "All days"}
+                    </td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">
+                      {currentDataset.dayRows.reduce((a, r) => a + r.orders, 0)}
+                    </td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">
+                      {(currentDataset.dayRows.reduce((a, r) => a + parseFloat(r.avgOrders), 0) / (currentDataset.dayRows.length || 1)).toFixed(1)}
+                    </td>
                     <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">100%</td>
-                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-[#f26522] bg-[#141414] whitespace-nowrap">1,459.00 PLN</td>
-                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">182.38 PLN</td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-[#f26522] bg-[#141414] whitespace-nowrap">
+                      {isPl ? `${currentDataset.totalRev.toFixed(2).replace(".", ",")} zł` : `${currentDataset.totalRev.toFixed(2)} PLN`}
+                    </td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">
+                      {isPl ? `${(currentDataset.totalRev / (currentDataset.dayRows.length || 1)).toFixed(2).replace(".", ",")} zł` : `${(currentDataset.totalRev / (currentDataset.dayRows.length || 1)).toFixed(2)} PLN`}
+                    </td>
                     <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">100%</td>
-                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">63.43 PLN</td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">
+                      {currentDataset.dayRows.reduce((a, r) => a + r.orders, 0) > 0
+                        ? isPl
+                          ? `${(currentDataset.totalRev / currentDataset.dayRows.reduce((a, r) => a + r.orders, 0)).toFixed(2).replace(".", ",")} zł`
+                          : `${(currentDataset.totalRev / currentDataset.dayRows.reduce((a, r) => a + r.orders, 0)).toFixed(2)} PLN`
+                        : "0.00 PLN"}
+                    </td>
                   </tr>
 
                   {/* Day Rows matching dataset values */}
                   {currentDataset.dayRows.map((row) => (
                     <tr key={row.id} className="hover:bg-white/[0.03] transition-colors border-b border-white/5">
-                      <td className="py-2 px-2.5 sm:px-4 text-neutral-200 font-medium whitespace-nowrap">{row.day}</td>
+                      <td className="py-2 px-2.5 sm:px-4 text-neutral-200 font-medium whitespace-nowrap">
+                        {getTranslatedDayName(row.day, isPl)}
+                      </td>
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.orders}</td>
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.avgOrders}</td>
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.shareOrders}</td>
-                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">{row.revenue}</td>
-                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.avgIncome}</td>
+                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">
+                        {isPl ? row.revenue : row.revenue.replace("zł", "PLN")}
+                      </td>
+                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">
+                        {isPl ? row.avgIncome : row.avgIncome.replace("zł", "PLN")}
+                      </td>
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.revenueShare}</td>
-                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">{row.avgOrderValue}</td>
+                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">
+                        {isPl ? row.avgOrderValue : row.avgOrderValue.replace("zł", "PLN")}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -536,7 +599,9 @@ export default function DaysHoursPage() {
           {/* Section 4: Sales summary by hour Table */}
           <div className="bg-[#141414] border border-white/10 rounded-2xl relative shadow-xl overflow-hidden mt-6">
             <div className="p-4 border-b border-white/10 flex items-center justify-between bg-[#141414]">
-              <h3 className="text-sm font-bold text-white tracking-wide">Podsumowanie sprzedaży wg godzin</h3>
+              <h3 className="text-sm font-bold text-white tracking-wide">
+                {isPl ? "Podsumowanie sprzedaży wg godzin" : "Sales Summary by Hour"}
+              </h3>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -544,13 +609,13 @@ export default function DaysHoursPage() {
                   className="px-3 py-1.5 rounded-xl bg-[#0e0e0e] border border-white/10 hover:border-[#f26522]/50 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
                 >
                   <Download className="w-3.5 h-3.5 text-[#f26522]" />
-                  <span>Pobierz</span>
+                  <span>{isPl ? "Pobierz" : "Download"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsColumnSettingsOpen(true)}
                   className="px-3 py-1.5 rounded-xl bg-[#0e0e0e] border border-white/10 hover:border-[#f26522]/50 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
-                  title="Ustawienia kolumn"
+                  title={isPl ? "Ustawienia kolumn" : "Column settings"}
                 >
                   <Settings className="w-3.5 h-3.5 text-[#f26522]" />
                 </button>
@@ -561,24 +626,46 @@ export default function DaysHoursPage() {
               <table className="w-full text-left border-collapse text-[11px] sm:text-xs">
                 <thead className="sticky top-0 z-10 bg-[#0e0e0e]">
                   <tr className="bg-[#0e0e0e] border-b border-white/10 text-neutral-400 text-[10px] sm:text-[11px]">
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 whitespace-nowrap">Godzina ↑</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Zamówienia zrealizowane ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Średnia liczba zamówień ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Udział w liczbie zamówień ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Przychód (zł) ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Średni przychód (zł) ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Udział w przychodzie ↑↓</th>
-                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">Średnia wartość zamówienia (zł) ↑↓</th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 whitespace-nowrap">
+                      {isPl ? "Godzina ↑" : "Hour ↑"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Zamówienia zrealizowane ↑↓" : "Completed orders ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Średnia liczba zamówień ↑↓" : "Average orders ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Udział w liczbie zamówień ↑↓" : "Share of orders ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Przychód (zł) ↑↓" : "Revenue (PLN) ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Średni przychód (zł) ↑↓" : "Average revenue (PLN) ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Udział w przychodzie ↑↓" : "Revenue share ↑↓"}
+                    </th>
+                    <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 text-right whitespace-nowrap">
+                      {isPl ? "Średnia wartość zamówienia (zł) ↑↓" : "Average order value (PLN) ↑↓"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-neutral-300 font-sans">
                   {/* Total Row */}
                   <tr className="bg-white/5 font-bold text-white border-b border-white/10 sticky top-[37px] z-10">
-                    <td className="py-2.5 px-2.5 sm:px-4 text-white font-bold bg-[#141414] whitespace-nowrap">Wszystkie godziny</td>
-                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">{currentDataset.hourRows.reduce((a, r) => a + r.orders, 0)}</td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-white font-bold bg-[#141414] whitespace-nowrap">
+                      {isPl ? "Wszystkie godziny" : "All hours"}
+                    </td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">
+                      {currentDataset.hourRows.reduce((a, r) => a + r.orders, 0)}
+                    </td>
                     <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">-</td>
                     <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">100%</td>
-                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-[#f26522] bg-[#141414] whitespace-nowrap">{currentDataset.totalRev.toFixed(2)} PLN</td>
+                    <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-[#f26522] bg-[#141414] whitespace-nowrap">
+                      {isPl ? `${currentDataset.totalRev.toFixed(2).replace(".", ",")} zł` : `${currentDataset.totalRev.toFixed(2)} PLN`}
+                    </td>
                     <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">-</td>
                     <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">100%</td>
                     <td className="py-2.5 px-2.5 sm:px-4 text-right font-bold text-white bg-[#141414] whitespace-nowrap">-</td>
@@ -591,10 +678,16 @@ export default function DaysHoursPage() {
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.orders}</td>
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.avgOrders}</td>
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.shareOrders}</td>
-                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">{row.revenue}</td>
-                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.avgIncome}</td>
+                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">
+                        {isPl ? row.revenue : row.revenue.replace("zł", "PLN")}
+                      </td>
+                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">
+                        {isPl ? row.avgIncome : row.avgIncome.replace("zł", "PLN")}
+                      </td>
                       <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-300 font-mono whitespace-nowrap">{row.revenueShare}</td>
-                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">{row.avgOrderValue}</td>
+                      <td className="py-2 px-2.5 sm:px-4 text-right text-neutral-200 font-mono font-medium whitespace-nowrap">
+                        {isPl ? row.avgOrderValue : row.avgOrderValue.replace("zł", "PLN")}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

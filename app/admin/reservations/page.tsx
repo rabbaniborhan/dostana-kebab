@@ -74,7 +74,12 @@ const INITIAL_RESERVATIONS = [
   }
 ];
 
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocationName, getTranslatedCustomerName, formatReservationId, getTranslatedReservationNote } from "@/lib/locationUtils";
+
 export default function AdminReservationsPage() {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
   const [searchQuery, setSearchQuery] = useState("");
   const [reservations, setReservations] = useState(INITIAL_RESERVATIONS);
 
@@ -99,14 +104,20 @@ export default function AdminReservationsPage() {
         <main className="p-4 sm:p-6 lg:p-8 space-y-8 flex-1 overflow-y-auto">
           <div className="space-y-6 animate-fadeIn">
             <div>
-              <h2 className="font-judson font-bold text-2xl text-white">Rezerwacje Stolików</h2>
-              <p className="text-xs text-neutral-400">Akceptuj lub odrzucaj nadchodzące rezerwacje klientów</p>
+              <h2 className="font-judson font-bold text-2xl text-white">
+                {isPl ? "Rezerwacje Stolików" : "Table Reservations"}
+              </h2>
+              <p className="text-xs text-neutral-400">
+                {isPl 
+                  ? "Akceptuj lub odrzucaj nadchodzące rezerwacje klientów" 
+                  : "Accept or decline incoming customer table bookings"}
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {reservations
                 .filter((res) => {
-                  if (!searchQuery || searchQuery.startsWith("Wszystkie")) return true;
+                  if (!searchQuery || searchQuery.startsWith("Wszystkie") || searchQuery.startsWith("All")) return true;
                   const q = searchQuery.toLowerCase();
                   const loc = res.location.toLowerCase();
                   return loc.includes(q) || q.includes(loc);
@@ -114,30 +125,32 @@ export default function AdminReservationsPage() {
                 .map((res) => (
                 <div key={res.id} className="bg-[#151515] border border-white/10 rounded-2xl p-5 space-y-4 relative">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-white text-sm">{res.id}</span>
+                    <span className="font-bold text-white text-sm">{formatReservationId(res.id, isPl)}</span>
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                       res.status === "Confirmed" ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
                     }`}>
-                      {res.status === "Confirmed" ? "Potwierdzono" : "Oczekuje"}
+                      {res.status === "Confirmed" 
+                        ? (isPl ? "Potwierdzono" : "Confirmed") 
+                        : (isPl ? "Oczekuje" : "Pending")}
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
-                    <h4 className="font-semibold text-lg text-white">{res.name}</h4>
+                    <h4 className="font-semibold text-lg text-white">{getTranslatedCustomerName(res.name, isPl)}</h4>
                     <p className="text-xs text-neutral-400 flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-[#f26522]" /> {res.guests} Gości
+                      <Users className="w-3.5 h-3.5 text-[#f26522]" /> {res.guests} {isPl ? (res.guests === 1 ? "Gość" : "Gości") : (res.guests === 1 ? "Guest" : "Guests")}
                     </p>
                     <p className="text-xs text-neutral-400 flex items-center gap-1">
-                      <CalendarDays className="w-3.5 h-3.5 text-blue-400" /> {res.date} godz. {res.time}
+                      <CalendarDays className="w-3.5 h-3.5 text-blue-400" /> {res.date} {isPl ? "godz." : "at"} {res.time}
                     </p>
                     <p className="text-xs text-neutral-400 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-400" /> {res.location}
+                      <MapPin className="w-3.5 h-3.5 text-emerald-400" /> {formatLocationName(res.location, isPl)}
                     </p>
                   </div>
 
                   {res.notes && (
                     <div className="bg-[#0e0e0e] border border-white/5 rounded-xl p-2.5 text-xs text-neutral-400 italic">
-                      "{res.notes}"
+                      "{getTranslatedReservationNote(res.notes, isPl)}"
                     </div>
                   )}
 
@@ -146,13 +159,13 @@ export default function AdminReservationsPage() {
                       onClick={() => handleUpdateReservationStatus(res.id, "Confirmed")}
                       className="flex-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 font-bold py-2 rounded-xl text-xs transition-colors flex items-center justify-center gap-1"
                     >
-                      <Check className="w-3.5 h-3.5" /> Potwierdź
+                      <Check className="w-3.5 h-3.5" /> {isPl ? "Potwierdź" : "Confirm"}
                     </button>
                     <button
                       onClick={() => handleUpdateReservationStatus(res.id, "Cancelled")}
                       className="flex-1 bg-red-500/20 hover:bg-red-500/30 text-red-400 font-bold py-2 rounded-xl text-xs transition-colors flex items-center justify-center gap-1"
                     >
-                      <XCircle className="w-3.5 h-3.5" /> Anuluj
+                      <XCircle className="w-3.5 h-3.5" /> {isPl ? "Anuluj" : "Decline"}
                     </button>
                   </div>
                 </div>

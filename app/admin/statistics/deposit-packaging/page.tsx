@@ -3,14 +3,19 @@
 import React, { useState } from "react";
 import AdminSidebar from "@/components/AdminSidebar";
 import AdminHeader from "@/components/AdminHeader";
+import AdminPageHeader from "@/components/AdminPageHeader";
 import StatsFilterBar from "@/components/StatsFilterBar";
 import ColumnSettingsModal from "@/components/ColumnSettingsModal";
 import StatCard from "@/components/StatCard";
-import { Package, RotateCcw, Wallet, ExternalLink, Download, Settings } from "lucide-react";
-
+import { Package, RotateCcw, Wallet, Download, Settings } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatLocationName, getTranslatedPackagingName } from "@/lib/locationUtils";
 import { exportToCSV } from "@/utils/excelExport";
 
 export default function DepositPackagingPage() {
+  const { language } = useLanguage();
+  const isPl = language === "pl";
+
   const depositRows = [
     {
       packagingName: "Wszystkie opakowania kaucyjne",
@@ -24,12 +29,12 @@ export default function DepositPackagingPage() {
   ];
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [activePreset, setActivePreset] = useState("this month");
+  const [activePreset, setActivePreset] = useState("ten miesiąc");
   const [startDate, setStartDate] = useState("09/01/2026");
   const [endDate, setEndDate] = useState("09/07/2026");
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedVenue, setSelectedVenue] = useState("All venues");
-  const [selectedSalesChannel, setSelectedSalesChannel] = useState("All channels");
+  const [selectedVenue, setSelectedVenue] = useState("Wszystkie lokale");
+  const [selectedSalesChannel, setSelectedSalesChannel] = useState("Wszystkie kanały");
   const [isColumnSettingsOpen, setIsColumnSettingsOpen] = useState(false);
 
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
@@ -43,13 +48,13 @@ export default function DepositPackagingPage() {
   });
 
   const columnLabels: Record<string, string> = {
-    packagingName: "Opakowanie",
-    issuedQty: "Liczba wydanych",
-    returnedQty: "Liczba zwróconych",
-    balanceQty: "Bilans (szt.)",
-    issuedValue: "Wartość wydanych (zł)",
-    returnedValue: "Wartość zwróconych (zł)",
-    balanceValue: "Bilans (zł)",
+    packagingName: isPl ? "Opakowanie" : "Packaging",
+    issuedQty: isPl ? "Liczba wydanych" : "Issued quantity",
+    returnedQty: isPl ? "Liczba zwróconych" : "Returned quantity",
+    balanceQty: isPl ? "Bilans (szt.)" : "Balance (pcs)",
+    issuedValue: isPl ? "Wartość wydanych (zł)" : "Issued value (PLN)",
+    returnedValue: isPl ? "Wartość zwróconych (zł)" : "Returned value (PLN)",
+    balanceValue: isPl ? "Bilans (zł)" : "Balance (PLN)",
   };
 
   const handleToggleColumn = (key: string) => {
@@ -116,7 +121,8 @@ export default function DepositPackagingPage() {
     }
   };
 
-  const currentDeposit = VENUE_DEPOSITS[selectedVenue] || VENUE_DEPOSITS["Wszystkie lokale"];
+  const canonicalVenue = formatLocationName(selectedVenue, true) || "Wszystkie lokale";
+  const currentDeposit = VENUE_DEPOSITS[canonicalVenue] || VENUE_DEPOSITS["Wszystkie lokale"];
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-white flex font-lato">
@@ -134,13 +140,10 @@ export default function DepositPackagingPage() {
 
         <main className="p-4 sm:p-6 lg:p-8 space-y-5 flex-1 overflow-y-auto bg-[#0e0e0e] text-neutral-200">
           {/* Header Title & Action */}
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-white tracking-tight">Opakowania kaucyjne</h1>
-            <button className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141414] hover:bg-[#1a1a1a] border border-white/10 rounded-lg text-xs font-semibold text-neutral-300 transition-colors">
-              <ExternalLink className="w-3.5 h-3.5 text-[#f26522]" />
-              <span>Oceń raport</span>
-            </button>
-          </div>
+          <AdminPageHeader
+            title={isPl ? "Opakowania kaucyjne" : "Deposit Packaging"}
+            actionText={isPl ? "Oceń raport" : "Rate report"}
+          />
 
           {/* Reusable Filter Controls Bar */}
           <StatsFilterBar
@@ -156,24 +159,24 @@ export default function DepositPackagingPage() {
             onVenueChange={setSelectedVenue}
             selectedSalesChannel={selectedSalesChannel}
             onSalesChannelChange={setSelectedSalesChannel}
-            onExportCSV={() => exportToCSV(currentDeposit.rows, "Opakowania_Kaucyjne_Raport.csv")}
+            onExportCSV={() => exportToCSV(currentDeposit.rows, isPl ? "Opakowania_Kaucyjne_Raport.csv" : "Deposit_Packaging_Report.csv")}
           />
 
           {/* KPI Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <StatCard
-              title="Liczba wydanych"
-              value={currentDeposit.issued}
+              title={isPl ? "Liczba wydanych" : "Issued quantity"}
+              value={isPl ? currentDeposit.issued : currentDeposit.issued.replace("szt.", "pcs")}
               icon={<Package className="w-4.5 h-4.5" />}
             />
             <StatCard
-              title="Liczba zwróconych"
-              value={currentDeposit.returned}
+              title={isPl ? "Liczba zwróconych" : "Returned quantity"}
+              value={isPl ? currentDeposit.returned : currentDeposit.returned.replace("szt.", "pcs")}
               icon={<RotateCcw className="w-4.5 h-4.5" />}
             />
             <StatCard
-              title="Bilans wartości"
-              value={currentDeposit.balance}
+              title={isPl ? "Bilans wartości" : "Value balance"}
+              value={isPl ? currentDeposit.balance : currentDeposit.balance.replace("zł", "PLN")}
               icon={<Wallet className="w-4.5 h-4.5" />}
             />
           </div>
@@ -181,24 +184,26 @@ export default function DepositPackagingPage() {
           {/* Table */}
           <div className="bg-[#141414] border border-white/10 rounded-2xl relative shadow-xl">
             <div className="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-xs font-bold text-neutral-300 uppercase tracking-wider">Raport kaucyjny</h3>
+              <h3 className="text-xs font-bold text-neutral-300 uppercase tracking-wider">
+                {isPl ? "Raport kaucyjny" : "Deposit Report"}
+              </h3>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsColumnSettingsOpen(true)}
                   className="px-3 py-1.5 rounded-xl bg-[#0e0e0e] border border-white/10 hover:border-[#f26522]/50 text-neutral-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
-                  title="Ustawienia kolumn"
+                  title={isPl ? "Ustawienia kolumn" : "Column settings"}
                 >
                   <Settings className="w-3.5 h-3.5 text-[#f26522]" />
-                  <span>Ustawienia kolumn</span>
+                  <span>{isPl ? "Ustawienia kolumn" : "Column settings"}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => exportToCSV(currentDeposit.rows, "Opakowania_Kaucyjne_Raport.csv")}
+                  onClick={() => exportToCSV(currentDeposit.rows, isPl ? "Opakowania_Kaucyjne_Raport.csv" : "Deposit_Packaging_Report.csv")}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0e0e0e] border border-white/10 hover:border-white/20 rounded-lg text-xs font-medium text-neutral-300 hover:text-white transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 text-[#f26522]" />
-                  <span>Pobierz</span>
+                  <span>{isPl ? "Pobierz" : "Download"}</span>
                 </button>
               </div>
             </div>
@@ -207,25 +212,81 @@ export default function DepositPackagingPage() {
               <table className="w-full text-left border-collapse text-[11px] sm:text-xs">
                 <thead>
                   <tr className="bg-[#0e0e0e] border-b border-white/10 text-neutral-400 text-[10px] sm:text-[11px]">
-                    {visibleColumns.packagingName && <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 whitespace-nowrap">Opakowanie ↕</th>}
-                    {visibleColumns.issuedQty && <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-center whitespace-nowrap">Liczba wydanych ↕</th>}
-                    {visibleColumns.returnedQty && <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-center whitespace-nowrap">Liczba zwróconych ↕</th>}
-                    {visibleColumns.balanceQty && <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-center whitespace-nowrap">Bilans (szt.) ↕</th>}
-                    {visibleColumns.issuedValue && <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-right whitespace-nowrap">Wartość wydanych (zł) ↕</th>}
-                    {visibleColumns.returnedValue && <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-right whitespace-nowrap">Wartość zwróconych (zł) ↕</th>}
-                    {visibleColumns.balanceValue && <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-right whitespace-nowrap">Bilans (zł) ↕</th>}
+                    {visibleColumns.packagingName && (
+                      <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-neutral-300 whitespace-nowrap">
+                        {isPl ? "Opakowanie ↕" : "Packaging ↕"}
+                      </th>
+                    )}
+                    {visibleColumns.issuedQty && (
+                      <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-center whitespace-nowrap">
+                        {isPl ? "Liczba wydanych ↕" : "Issued quantity ↕"}
+                      </th>
+                    )}
+                    {visibleColumns.returnedQty && (
+                      <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-center whitespace-nowrap">
+                        {isPl ? "Liczba zwróconych ↕" : "Returned quantity ↕"}
+                      </th>
+                    )}
+                    {visibleColumns.balanceQty && (
+                      <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-center whitespace-nowrap">
+                        {isPl ? "Bilans (szt.) ↕" : "Balance (pcs) ↕"}
+                      </th>
+                    )}
+                    {visibleColumns.issuedValue && (
+                      <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-right whitespace-nowrap">
+                        {isPl ? "Wartość wydanych (zł) ↕" : "Issued value (PLN) ↕"}
+                      </th>
+                    )}
+                    {visibleColumns.returnedValue && (
+                      <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-right whitespace-nowrap">
+                        {isPl ? "Wartość zwróconych (zł) ↕" : "Returned value (PLN) ↕"}
+                      </th>
+                    )}
+                    {visibleColumns.balanceValue && (
+                      <th className="py-2.5 px-2.5 sm:px-4 font-semibold text-right whitespace-nowrap">
+                        {isPl ? "Bilans (zł) ↕" : "Balance (PLN) ↕"}
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 text-neutral-300">
                   {currentDeposit.rows.map((row, idx) => (
                     <tr key={idx} className="bg-white/5 font-medium hover:bg-white/10 transition-colors">
-                      {visibleColumns.packagingName && <td className="py-2.5 px-2.5 sm:px-4 text-white whitespace-nowrap">{row.packagingName}</td>}
-                      {visibleColumns.issuedQty && <td className="py-2.5 px-2.5 sm:px-4 text-center whitespace-nowrap">{row.issuedQty}</td>}
-                      {visibleColumns.returnedQty && <td className="py-2.5 px-2.5 sm:px-4 text-center whitespace-nowrap">{row.returnedQty}</td>}
-                      {visibleColumns.balanceQty && <td className="py-2.5 px-2.5 sm:px-4 text-center whitespace-nowrap">{row.balanceQty}</td>}
-                      {visibleColumns.issuedValue && <td className="py-2.5 px-2.5 sm:px-4 text-right font-medium whitespace-nowrap">{row.issuedValue}</td>}
-                      {visibleColumns.returnedValue && <td className="py-2.5 px-2.5 sm:px-4 text-right font-medium whitespace-nowrap">{row.returnedValue}</td>}
-                      {visibleColumns.balanceValue && <td className="py-2.5 px-2.5 sm:px-4 text-right font-medium whitespace-nowrap">{row.balanceValue}</td>}
+                      {visibleColumns.packagingName && (
+                        <td className="py-2.5 px-2.5 sm:px-4 text-white whitespace-nowrap">
+                          {getTranslatedPackagingName(row.packagingName, isPl)}
+                        </td>
+                      )}
+                      {visibleColumns.issuedQty && (
+                        <td className="py-2.5 px-2.5 sm:px-4 text-center whitespace-nowrap">
+                          {row.issuedQty}
+                        </td>
+                      )}
+                      {visibleColumns.returnedQty && (
+                        <td className="py-2.5 px-2.5 sm:px-4 text-center whitespace-nowrap">
+                          {row.returnedQty}
+                        </td>
+                      )}
+                      {visibleColumns.balanceQty && (
+                        <td className="py-2.5 px-2.5 sm:px-4 text-center whitespace-nowrap">
+                          {row.balanceQty}
+                        </td>
+                      )}
+                      {visibleColumns.issuedValue && (
+                        <td className="py-2.5 px-2.5 sm:px-4 text-right font-medium whitespace-nowrap">
+                          {isPl ? row.issuedValue.replace("PLN", "zł") : row.issuedValue}
+                        </td>
+                      )}
+                      {visibleColumns.returnedValue && (
+                        <td className="py-2.5 px-2.5 sm:px-4 text-right font-medium whitespace-nowrap">
+                          {isPl ? row.returnedValue.replace("PLN", "zł") : row.returnedValue}
+                        </td>
+                      )}
+                      {visibleColumns.balanceValue && (
+                        <td className="py-2.5 px-2.5 sm:px-4 text-right font-medium whitespace-nowrap">
+                          {isPl ? row.balanceValue.replace("PLN", "zł") : row.balanceValue}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -234,7 +295,9 @@ export default function DepositPackagingPage() {
             {currentDeposit.rows.length === 0 && (
               <div className="p-8 text-center border-t border-white/5 bg-[#0e0e0e]/50">
                 <Package className="w-8 h-8 text-neutral-600 mx-auto mb-2 opacity-60" />
-                <p className="text-xs text-neutral-400 font-medium">Nie znaleziono opakowań kaucyjnych</p>
+                <p className="text-xs text-neutral-400 font-medium">
+                  {isPl ? "Nie znaleziono opakowań kaucyjnych" : "No deposit packaging found"}
+                </p>
               </div>
             )}
           </div>

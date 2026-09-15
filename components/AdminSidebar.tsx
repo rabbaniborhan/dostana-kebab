@@ -15,6 +15,7 @@ import {
   ChevronDown,
   MessageSquare
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface AdminSidebarProps {
   pendingOrdersCount?: number;
@@ -26,20 +27,22 @@ export default function AdminSidebar({
   pendingReservationsCount = 1,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const { language } = useLanguage();
+  const isPl = language === "pl";
   const [isCustomerDropdownOpen, setIsCustomerDropdownOpen] = useState(false);
   const [isStatsDropdownOpen, setIsStatsDropdownOpen] = useState(false);
 
   const menuItems = [
     {
       id: "overview",
-      label: "Przegląd",
+      label: isPl ? "Przegląd" : "Overview",
       href: "/admin",
       icon: LayoutDashboard,
       badge: null,
     },
     {
       id: "orders",
-      label: "Zamówienia",
+      label: isPl ? "Zamówienia" : "Orders",
       href: "/admin/orders",
       icon: ShoppingBag,
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : null,
@@ -47,7 +50,7 @@ export default function AdminSidebar({
     },
     {
       id: "reservations",
-      label: "Rezerwacje",
+      label: isPl ? "Rezerwacje" : "Reservations",
       href: "/admin/reservations",
       icon: CalendarDays,
       badge: pendingReservationsCount > 0 ? pendingReservationsCount : null,
@@ -55,28 +58,28 @@ export default function AdminSidebar({
     },
     {
       id: "customers",
-      label: "Klienci",
+      label: isPl ? "Klienci" : "Customers",
       href: "/admin/customers",
       icon: Users,
       badge: null,
     },
     {
       id: "statistics",
-      label: "Statystyki",
+      label: isPl ? "Statystyki" : "Statistics",
       href: "/admin/statistics",
       icon: BarChart3,
       badge: null,
     },
     {
       id: "menu",
-      label: "Menu",
+      label: isPl ? "Menu" : "Menu",
       href: "/admin/menu",
       icon: UtensilsCrossed,
       badge: null,
     },
     {
       id: "locations",
-      label: "Lokale",
+      label: isPl ? "Lokale" : "Locations",
       href: "/admin/locations",
       icon: MapPin,
       badge: null,
@@ -84,7 +87,7 @@ export default function AdminSidebar({
   ];
 
   return (
-    <aside className="w-64 bg-[#141414] border-r border-white/10 flex flex-col justify-between shrink-0 hidden md:flex min-h-screen sticky top-0 h-screen overflow-hidden">
+    <aside className="w-64 bg-[#141414] border-r border-white/10 flex flex-col justify-between shrink-0 hidden md:flex min-h-screen sticky top-0 h-screen overflow-hidden font-lato">
       {/* Fixed Brand Header */}
       <div className="p-5 pb-4 shrink-0 bg-[#141414]">
         <Link href="/admin" className="flex items-center gap-3 px-2 group">
@@ -97,7 +100,7 @@ export default function AdminSidebar({
             <div className="font-judson font-bold text-white text-lg leading-tight flex items-center gap-1.5">
               Dostana <span className="text-[#f26522] text-xs font-sans px-1.5 py-0.5 rounded bg-[#f26522]/20 border border-[#f26522]/30">ADMIN</span>
             </div>
-            <p className="text-[11px] text-neutral-400">System Zarządzania</p>
+            <p className="text-[11px] text-neutral-400">{isPl ? "System Zarządzania" : "Management System"}</p>
           </div>
         </Link>
         <div className="h-px bg-white/10 mt-5" />
@@ -106,7 +109,7 @@ export default function AdminSidebar({
       {/* Scrollable Navigation Section */}
       <div className="px-5 py-2 flex-1 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-1">
         <p className="px-3 text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-2">
-          Nawigacja główna
+          {isPl ? "Nawigacja główna" : "Main Navigation"}
         </p>
 
           {menuItems.map((item) => {
@@ -155,7 +158,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <Users className="w-3.5 h-3.5 text-[#f26522]" />
-                        <span>Klienci</span>
+                        <span>{isPl ? "Klienci" : "Customers"}</span>
                       </Link>
 
                       <Link
@@ -167,7 +170,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Opinie</span>
+                        <span>{isPl ? "Opinie" : "Reviews"}</span>
                       </Link>
                     </div>
                   </div>
@@ -213,7 +216,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        <span>Sprzedaż całkowita</span>
+                        <span>{isPl ? "Sprzedaż całkowita" : "Total Sales"}</span>
                       </Link>
 
                       <Link
@@ -225,7 +228,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
-                        <span>Produkty i kategorie</span>
+                        <span>{isPl ? "Produkty i kategorie" : "Products & Categories"}</span>
                       </Link>
 
                       <Link
@@ -237,7 +240,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
-                        <span>W dniach i godzinach</span>
+                        <span>{isPl ? "W dniach i godzinach" : "By Days & Hours"}</span>
                       </Link>
 
                       <Link
@@ -249,7 +252,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                        <span>Strefy dostaw</span>
+                        <span>{isPl ? "Strefy dostaw" : "Delivery Zones"}</span>
                       </Link>
 
                       <Link
@@ -261,7 +264,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                        <span>Opakowania kaucyjne</span>
+                        <span>{isPl ? "Opakowania kaucyjne" : "Deposit Packaging"}</span>
                       </Link>
 
                       <Link
@@ -273,7 +276,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-                        <span>Raport Alexandra</span>
+                        <span>{isPl ? "Raport Alexandra" : "Alexandra Report"}</span>
                       </Link>
 
                       <Link
@@ -285,7 +288,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-                        <span>Witryna odsyłająca</span>
+                        <span>{isPl ? "Witryna odsyłająca" : "Referring Sites"}</span>
                       </Link>
 
                       <Link
@@ -297,7 +300,7 @@ export default function AdminSidebar({
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-                        <span>Źródło / Medium</span>
+                        <span>{isPl ? "Źródło / Medium" : "Source / Medium"}</span>
                       </Link>
                     </div>
                   </div>
@@ -347,12 +350,12 @@ export default function AdminSidebar({
             href="/"
             className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
           >
-            <span>Strona główna</span>
+            <span>{isPl ? "Strona główna" : "Storefront"}</span>
           </Link>
           <Link
             href="/admin/login"
             className="bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 p-2 rounded-xl flex items-center justify-center transition-colors"
-            title="Wyloguj się"
+            title={isPl ? "Wyloguj się" : "Log out"}
           >
             <LogOut className="w-4 h-4" />
           </Link>
