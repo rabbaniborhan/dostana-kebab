@@ -103,9 +103,9 @@ export default function StatsFilterBar({
   ];
 
   return (
-    <div className="bg-[#141414] border border-white/10 rounded-2xl p-4 shadow-xl mb-6 space-y-4 relative z-30 font-lato">
+    <div className="bg-[#141414] border border-white/10 rounded-2xl p-3 sm:p-4 shadow-xl mb-6 space-y-3 sm:space-y-4 relative z-30 font-lato">
       {/* Top Filter Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 w-full min-w-0">
         {/* Date Presets & Custom Pickers */}
         <DatePresetFilter
           activePreset={activePreset}
@@ -117,41 +117,45 @@ export default function StatsFilterBar({
         />
 
         {/* Right Actions (Compare, Filter, Export) */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           {onCompareModeChange && (
-            <CustomDropdown
-              options={activeCompareOptions}
-              selectedOption={currentCompareMode}
-              onSelect={onCompareModeChange}
-              className="w-48 sm:w-56"
-            />
+            <div className="flex-1 sm:flex-initial min-w-[170px]">
+              <CustomDropdown
+                options={activeCompareOptions}
+                selectedOption={currentCompareMode}
+                onSelect={onCompareModeChange}
+                className="w-full sm:w-56"
+              />
+            </div>
           )}
 
-          {onToggleFilters && (
-            <button
-              type="button"
-              onClick={onToggleFilters}
-              className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-                showFilters
-                  ? "border-[#f26522] bg-[#f26522]/10 text-[#f26522]"
-                  : "border-white/10 text-neutral-300 hover:border-white/20 bg-[#0e0e0e]"
-              }`}
-            >
-              <Filter className="w-3.5 h-3.5" />
-              <span>{isPl ? "Filtry" : "Filters"}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {onToggleFilters && (
+              <button
+                type="button"
+                onClick={onToggleFilters}
+                className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                  showFilters
+                    ? "border-[#f26522] bg-[#f26522]/10 text-[#f26522]"
+                    : "border-white/10 text-neutral-300 hover:border-white/20 bg-[#0e0e0e]"
+                }`}
+              >
+                <Filter className="w-3.5 h-3.5" />
+                <span>{isPl ? "Filtry" : "Filters"}</span>
+              </button>
+            )}
 
-          {onExportCSV && (
-            <button
-              type="button"
-              onClick={onExportCSV}
-              className="px-3.5 py-2 rounded-xl bg-[#0e0e0e] border border-white/10 text-xs font-semibold text-neutral-300 hover:text-white hover:border-[#f26522]/50 flex items-center gap-1.5 transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5 text-[#f26522]" />
-              <span>{isPl ? "Eksportuj CSV" : "Export CSV"}</span>
-            </button>
-          )}
+            {onExportCSV && (
+              <button
+                type="button"
+                onClick={onExportCSV}
+                className="px-3.5 py-2 rounded-xl bg-[#0e0e0e] border border-white/10 text-xs font-semibold text-neutral-300 hover:text-white hover:border-[#f26522]/50 flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-[#f26522]" />
+                <span>{isPl ? "Eksportuj CSV" : "Export CSV"}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

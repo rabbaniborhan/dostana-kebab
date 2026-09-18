@@ -42,20 +42,20 @@ export default function Navbar() {
       className={`fixed left-0 right-0 z-40 transition-all duration-300 font-lato ${
         isScrolled
           ? "top-0 bg-black/95 border-b border-white/10 shadow-lg backdrop-blur-md"
-          : "top-4 sm:top-6 bg-transparent border-b border-transparent"
+          : "top-2 sm:top-6 bg-transparent border-b border-transparent"
       }`}
     >
       <div
         className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-all duration-300 ${
-          isScrolled ? "h-22 sm:h-24" : "h-24 sm:h-28"
+          isScrolled ? "h-16 sm:h-22 md:h-24" : "h-18 sm:h-24 md:h-28"
         }`}
       >
-        <Link href="/" className="flex items-center shrink-0 py-2">
+        <Link href="/" className="flex items-center shrink-0 py-1 sm:py-2">
           <img
             src="https://restaumatic-production.imgix.net/uploads/restaurants/347020/logo/1733232577.png?auto=compress%2Cformat&crop=focalpoint&fit=clip&h=300&w=800"
             alt="Dostana Kebab Logo"
             className={`w-auto object-contain hover:scale-105 transition-all duration-300 ${
-              isScrolled ? "h-16 sm:h-18 md:h-18" : "h-20 sm:h-24 md:h-28"
+              isScrolled ? "h-12 sm:h-16 md:h-18" : "h-13 sm:h-20 md:h-28"
             }`}
           />
         </Link>

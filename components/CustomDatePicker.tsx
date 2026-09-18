@@ -8,9 +8,10 @@ interface CustomDatePickerProps {
   value: string;
   onChange: (val: string) => void;
   prefixText?: string;
+  className?: string;
 }
 
-export default function CustomDatePicker({ label, value, onChange, prefixText }: CustomDatePickerProps) {
+export default function CustomDatePicker({ label, value, onChange, prefixText, className = "" }: CustomDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [viewDate, setViewDate] = useState(() => {
     const parts = value.split("/");
@@ -24,26 +25,26 @@ export default function CustomDatePicker({ label, value, onChange, prefixText }:
   const getFirstDayOfMonth = (year: number, month: number) => new Date(year, month, 1).getDay();
 
   return (
-    <div className="relative">
+    <div className={`relative ${className}`}>
       {label && <label className="block text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-1">{label}</label>}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`bg-[#0e0e0e] border rounded-lg px-3 py-1.5 text-xs text-white flex items-center justify-between transition-colors min-w-[130px] ${
+        className={`w-full bg-[#0e0e0e] border rounded-lg px-2.5 sm:px-3 py-1.5 text-xs text-white flex items-center justify-between transition-colors min-w-[100px] sm:min-w-[130px] ${
           isOpen ? "border-[#f26522]" : "border-white/10 hover:border-[#f26522]/50"
         }`}
       >
-        <span className="flex items-center gap-1">
-          {prefixText && <span className="text-neutral-400 font-normal">{prefixText}</span>}
-          <span className="font-semibold">{value}</span>
+        <span className="flex items-center gap-1 min-w-0 truncate">
+          {prefixText && <span className="text-neutral-400 font-normal shrink-0">{prefixText}</span>}
+          <span className="font-semibold truncate">{value}</span>
         </span>
-        <Calendar className="w-3.5 h-3.5 text-[#f26522] ml-1.5 shrink-0" />
+        <Calendar className="w-3.5 h-3.5 text-[#f26522] ml-1 sm:ml-1.5 shrink-0" />
       </button>
 
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute left-0 mt-2 bg-[#141414] border border-[#f26522] rounded-2xl p-3.5 shadow-2xl z-50 animate-fadeIn w-64">
+          <div className="absolute left-0 sm:left-auto right-auto sm:right-0 mt-2 bg-[#141414] border border-[#f26522] rounded-2xl p-3.5 shadow-2xl z-50 animate-fadeIn w-64 max-w-[calc(100vw-32px)]">
             <div className="flex items-center justify-between mb-3">
               <button
                 type="button"

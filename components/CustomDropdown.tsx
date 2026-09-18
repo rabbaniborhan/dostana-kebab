@@ -53,7 +53,7 @@ export default function CustomDropdown({
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 w-full min-w-[220px] max-h-60 overflow-y-auto bg-[#141414] border border-[#f26522]/60 rounded-xl p-1.5 shadow-2xl z-50 animate-fadeIn space-y-0.5 no-scrollbar">
+          <div className="absolute left-0 top-full mt-1.5 w-full min-w-[200px] max-w-[calc(100vw-32px)] max-h-60 overflow-y-auto bg-[#141414] border border-[#f26522]/60 rounded-xl p-1.5 shadow-2xl z-50 animate-fadeIn space-y-0.5 no-scrollbar">
             {options.map((opt) => (
               <button
                 key={opt}

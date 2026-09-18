@@ -27,8 +27,8 @@ export default function Hero({ currentLocation }: HeroProps) {
   const branchSlug = currentLocation?.id || "dostana-kebab-lipowa";
 
   return (
-    <section id="hero" className="relative h-screen flex items-center justify-center overflow-hidden pt-32 sm:pt-40 pb-20 bg-[#121212]">
-<div className="absolute inset-0 z-0">
+    <section id="hero" className="relative min-h-[100svh] sm:h-screen flex flex-col justify-center items-center overflow-hidden pt-32 sm:pt-40 pb-16 sm:pb-20 bg-[#121212]">
+      <div className="absolute inset-0 z-0">
         <img
           src="https://restaumatic-production.imgix.net/uploads/accounts/308281/media_library/d605db37-0ee9-4cff-be61-3d8645a7553c.jpg?auto=compress%2Cformat&blur=0&crop=focalpoint&fit=max&fp-x=0.5&fp-y=0.5&h=1080&w=1920"
           alt="Dostana Kebab Hero Cover"
@@ -36,24 +36,28 @@ export default function Hero({ currentLocation }: HeroProps) {
         />
         <div className="absolute inset-0 bg-black/60" />
       </div>
-<div className="relative z-10 max-w-4xl mx-auto px-4 text-center space-y-8">
-<div key={slide.id} className="space-y-4 animate-in fade-in duration-500">
-<div className="text-orange-400 font-extrabold text-sm sm:text-lg uppercase tracking-widest flex items-center justify-center gap-2 drop-shadow">
-            <Flame className="w-5 h-5 text-orange-500 fill-orange-500" />
+
+      <div className="relative z-10 max-w-4xl mx-auto px-4 text-center space-y-4 sm:space-y-8 mt-16 sm:mt-6">
+        <div key={slide.id} className="space-y-3 sm:space-y-4 animate-in fade-in duration-500">
+          <div className="text-orange-400 font-extrabold text-xs sm:text-base md:text-lg uppercase tracking-widest flex items-center justify-center gap-1.5 sm:gap-2 drop-shadow">
+            <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500 fill-orange-500" />
             <span>{slide.supTitle}</span>
           </div>
-<h1 className="font-judson text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight capitalize leading-tight drop-shadow-md">
+
+          <h1 className="font-judson text-3xl sm:text-5xl lg:text-7xl font-black text-white tracking-tight capitalize leading-tight drop-shadow-md">
             {slide.title}
           </h1>
-<p className="font-lato text-base sm:text-xl text-neutral-100 max-w-2xl mx-auto font-normal leading-relaxed drop-shadow">
+
+          <p className="font-lato text-sm sm:text-lg lg:text-xl text-neutral-100 max-w-2xl mx-auto font-normal leading-relaxed drop-shadow px-2">
             {slide.description}
           </p>
-          <div className="pt-6">
+
+          <div className="pt-4 sm:pt-6">
             <Link
               href={`/menu/restauracja/${branchSlug}`}
-              className="flame-btn-gradient text-white font-black text-base sm:text-lg px-9 py-4 rounded-full inline-flex items-center gap-3 shadow-none transform hover:scale-105 active:scale-95 transition-all uppercase tracking-wide"
+              className="flame-btn-gradient text-white font-black text-sm sm:text-lg px-7 sm:px-9 py-3.5 sm:py-4 rounded-full inline-flex items-center gap-2.5 sm:gap-3 shadow-none transform hover:scale-105 active:scale-95 transition-all uppercase tracking-wide"
             >
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>{slide.buttonText}</span>
             </Link>
           </div>

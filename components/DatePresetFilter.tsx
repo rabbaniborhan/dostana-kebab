@@ -98,15 +98,15 @@ export default function DatePresetFilter({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto min-w-0">
       {/* Preset Pill Buttons Row */}
-      <div className="flex items-center bg-[#0e0e0e] p-1 rounded-xl border border-white/10 gap-1 overflow-x-auto no-scrollbar max-w-full">
+      <div className="flex items-center bg-[#0e0e0e] p-1 rounded-xl border border-white/10 gap-1 overflow-x-auto no-scrollbar w-full sm:w-auto min-w-0 max-w-full">
         {activePresetsList.map((preset) => (
           <button
             key={preset}
             type="button"
             onClick={() => handlePresetSelect(preset)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+            className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
               activePreset.toLowerCase() === preset.toLowerCase()
                 ? "bg-[#f26522] text-white shadow-md shadow-[#f26522]/20"
                 : "text-neutral-400 hover:text-white hover:bg-white/5"
@@ -119,20 +119,26 @@ export default function DatePresetFilter({
 
       {/* Side-by-Side Horizontal Custom Date Pickers Container */}
       {showCustomDates && (
-        <div className="flex items-center gap-2 bg-[#0e0e0e] p-1.5 px-2.5 rounded-xl border border-white/10 shrink-0">
-          <CustomDatePicker
-            value={startDate}
-            onChange={onStartDateChange}
-            prefixText={isPl ? "Od:" : "From:"}
-          />
-          <div className="flex items-center justify-center text-neutral-500 font-bold text-xs px-0.5">
+        <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 bg-[#0e0e0e] p-1.5 px-2 sm:px-2.5 rounded-xl border border-white/10 w-full sm:w-auto min-w-0">
+          <div className="flex-1 sm:flex-initial min-w-0">
+            <CustomDatePicker
+              value={startDate}
+              onChange={onStartDateChange}
+              prefixText={isPl ? "Od:" : "From:"}
+              className="w-full"
+            />
+          </div>
+          <div className="flex items-center justify-center text-neutral-500 font-bold text-xs px-0.5 shrink-0">
             ➔
           </div>
-          <CustomDatePicker
-            value={endDate}
-            onChange={onEndDateChange}
-            prefixText={isPl ? "Do:" : "To:"}
-          />
+          <div className="flex-1 sm:flex-initial min-w-0">
+            <CustomDatePicker
+              value={endDate}
+              onChange={onEndDateChange}
+              prefixText={isPl ? "Do:" : "To:"}
+              className="w-full"
+            />
+          </div>
         </div>
       )}
     </div>
